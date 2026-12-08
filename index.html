@@ -1,0 +1,1207 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Dao of the Sect</title>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f2e9;--card:#ece5d5;--ink:#2b2520;--line:#2b2520;--mut:#7a6f60;--gold:#a9822f;--crim:#9b2c2c;--jade:#3f7d62;--bar:#d9cfb8;--hl:#f3ecda;--serif:'Crimson Text',Georgia,'Times New Roman',serif;--sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;--c-wood:#3f7d62;--c-fire:#9b2c2c;--c-earth:#8c5a2b;--c-metal:#5c636a;--c-water:#2b6cb0}
+.el-wood{--ec:var(--c-wood)}.el-fire{--ec:var(--c-fire)}.el-earth{--ec:var(--c-earth)}.el-metal{--ec:var(--c-metal)}.el-water{--ec:var(--c-water)}
+body.dark{--bg:#1b1815;--card:#252019;--ink:#e6dcc8;--line:#7d725f;--mut:#9a8f7a;--gold:#d1a84a;--crim:#d0605a;--jade:#5fb08c;--bar:#38322a;--hl:#2f2920;--c-wood:#5fb08c;--c-fire:#d0605a;--c-earth:#b8824a;--c-metal:#9aa2ab;--c-water:#5a9bd8}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:13px;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3,h4,h5,.serif{font-family:var(--serif)}
+header{height:42px;display:flex;align-items:center;gap:12px;padding:0 14px;border-bottom:1px solid var(--line);background:var(--card);flex:none}
+.logo{font-family:var(--serif);font-size:22px;font-weight:700;letter-spacing:.5px}
+.logo span{color:var(--crim);font-weight:400;margin-left:6px;font-size:18px}
+.sp{flex:1}.hint{font-family:var(--serif);font-style:italic;color:var(--mut)}
+#app{flex:1;display:grid;grid-template-columns:240px 1fr 260px;min-height:0}
+#left,#right{overflow:auto;padding:10px;background:var(--bg)}
+#left{border-right:1px solid var(--line)}#right{border-left:1px solid var(--line);display:flex;flex-direction:column}
+#center{overflow:auto;padding:10px 14px}
+.panel{background:var(--card);border:1px solid var(--line);padding:9px 10px;margin-bottom:10px}
+h2{margin:0 0 6px;font-size:17px;font-weight:600;border-bottom:1px solid var(--line);padding-bottom:3px}
+.realm{font-family:var(--serif);font-size:19px;font-weight:700;color:var(--crim);margin:2px 0 6px}
+.bar{height:12px;background:var(--bar);border:1px solid var(--line);position:relative;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--jade)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.small{font-size:11.5px;color:var(--mut);margin-top:4px}
+.btn{font-family:var(--serif);font-size:14px;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:3px 10px;cursor:pointer}
+.btn:hover:not(:disabled){background:var(--hl);border-color:var(--gold)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.on{border-color:var(--jade);box-shadow:inset 0 0 0 1px var(--jade)}
+#btBtn{width:100%;margin-top:7px;padding:5px;font-size:15px;font-weight:600}
+.cat{font-family:var(--serif);font-size:13px;color:var(--gold);text-transform:uppercase;letter-spacing:1px;margin:7px 0 2px;border-bottom:1px dotted var(--mut)}
+.res{display:flex;align-items:baseline;gap:6px;padding:2px 0;cursor:help}
+.res span{flex:1}.res b{font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:600}
+.res em{font-family:var(--mono);font-variant-numeric:tabular-nums;font-style:normal;font-size:11px;color:var(--jade);min-width:62px;text-align:right}
+.eff{display:flex;justify-content:space-between;padding:1px 0}
+.tabs{display:flex;margin:-9px -10px 6px;border-bottom:1px solid var(--line)}
+.tab{flex:1;font-family:var(--serif);font-size:15px;font-weight:600;padding:6px 4px;background:var(--bg);color:var(--mut);border:0;border-right:1px solid var(--line);cursor:pointer}
+.tab:last-child{border-right:0}
+.tab.sel{background:var(--card);color:var(--ink);box-shadow:inset 0 -2px 0 var(--gold)}
+.tab:hover:not(.sel){color:var(--ink)}
+.sk{padding:3px 0;cursor:help}
+.eqrow{padding:5px 0;border-bottom:1px dotted var(--mut)}
+.eqrow[data-tip]{cursor:help}
+.eqs{font-family:var(--serif);font-size:12px;color:var(--gold);text-transform:uppercase;letter-spacing:1px}
+.eqn{font-family:var(--serif);font-size:16px;font-weight:600}
+.skt{display:flex;justify-content:space-between;gap:6px;font-size:12.5px}
+.sk .mb{height:4px;background:var(--bar);margin-top:2px}.sk .mb i{display:block;height:100%;width:0;background:var(--gold)}
+#quick{display:flex;gap:8px;justify-content:center;padding:8px 14px;border-top:1px solid var(--line);background:var(--card);flex:none;flex-wrap:wrap}
+#cult{display:flex;align-items:center;gap:16px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--bg);flex:none;flex-wrap:wrap}
+#cult h2{margin:0;border:0;padding:0;font-size:18px}
+#cult .realm{margin:0;white-space:nowrap}
+#cult .cbar{flex:1;min-width:200px}
+#cult .cbar .small{margin-top:2px}
+#cult #btBtn{width:auto;margin:0;padding:5px 16px}
+#grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr);grid-auto-rows:minmax(150px,auto);gap:10px}
+.area{background:var(--card);border:1px solid var(--line);padding:10px 11px;cursor:pointer;position:relative;display:flex;flex-direction:column;gap:3px;transition:background .12s}
+.area:hover{background:var(--hl)}
+.area.locked{opacity:.62;border-style:dashed}
+.area.locked:hover{opacity:.9}
+.ah{display:flex;align-items:baseline;gap:6px}
+.ah h3{margin:0;font-size:20px;font-weight:700}.ah .cn{color:var(--crim);font-family:var(--serif);font-size:15px}
+.ah .lv{margin-left:auto;font-family:var(--mono);font-size:11.5px;border:1px solid var(--line);padding:0 5px;background:var(--bg)}
+.asub{font-family:var(--serif);font-style:italic;color:var(--mut);font-size:14px}
+.acur{font-size:12px;margin-top:auto;padding-top:6px}
+.acur b{color:var(--jade)}
+.act{position:absolute;right:8px;bottom:6px;font-size:11px;color:var(--gold);font-family:var(--mono)}
+.tboxes{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:6px}.tboxes .small{grid-column:1/-1}
+.tbox{position:relative;aspect-ratio:1/1;min-width:0;border:1px solid var(--line);background:var(--bar);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:13px 2px 2px;text-align:center;cursor:pointer;font-family:var(--serif)}
+.tbox .fill{position:absolute;top:0;bottom:0;left:0;width:0;background:var(--jade);opacity:.5}
+.tbox:hover{border-color:var(--gold)}
+.tbox.stalled{border-color:var(--crim);box-shadow:inset 0 0 0 1px var(--crim)}
+.tbox span,.tbox b{position:relative;display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbox .tk{font-size:11px;font-weight:700;line-height:1.15}.tbox .tg{font-size:10px;line-height:1.15;color:var(--mut)}
+.tbox .tr{margin-top:auto;font-family:var(--mono);font-size:10px;line-height:1.2}.tbox .tr.bad{color:var(--crim);font-weight:700}
+.tbx{position:absolute;top:1px;width:13px;height:13px;padding:0;line-height:11px;font-family:var(--mono);font-size:9px;background:var(--bg);color:var(--ink);border:1px solid var(--line);cursor:pointer}.tbx.pb{right:15px}.tbx.cl{right:1px}.tbx:hover:not(:disabled){background:var(--hl);border-color:var(--gold)}.tbx:disabled{opacity:.35;cursor:not-allowed}.tbox.paused .fill{opacity:.2}.tbox.paused .tk,.tbox.paused .tg{opacity:.6;font-style:italic}
+#log{flex:1;overflow:auto;font-family:var(--serif);font-size:15px;line-height:1.3}
+#log div{padding:5px 2px;border-bottom:1px dotted var(--mut)}
+#log .t{font-family:var(--mono);font-size:10px;color:var(--mut);margin-right:5px}
+#log .gold{color:var(--gold);font-weight:600}#log .crim{color:var(--crim)}#log .jade{color:var(--jade)}
+#modal{position:fixed;inset:0;background:rgba(20,15,10,.5);display:flex;align-items:center;justify-content:center;z-index:50}
+#modal.hidden{display:none}
+.mbox{background:var(--bg);border:1px solid var(--line);width:min(720px,94vw);max-height:86vh;display:flex;flex-direction:column;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.mhead{display:flex;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--card)}
+.mhead h3{margin:0;font-size:22px;flex:1}.x{border:0;background:none;font-size:24px;cursor:pointer;color:var(--ink)}
+.mbody{padding:12px;overflow:auto}
+.mbody h4{margin:12px 0 6px;font-size:16px;color:var(--gold);border-bottom:1px dotted var(--mut)}
+.mbody h4:first-child{margin-top:0}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:7px}
+.mopt{background:var(--card);border:1px solid var(--line);padding:6px 9px;cursor:pointer}
+.mopt:hover:not(.dis){background:var(--hl);border-color:var(--gold)}
+.mopt.sel{border-color:var(--jade);box-shadow:inset 0 0 0 1px var(--jade)}
+.mopt.dis{opacity:.45;cursor:not-allowed}
+.mopt b{font-family:var(--serif);font-size:16px;display:block}
+.mopt small{display:block;color:var(--mut);font-size:11.5px;margin-top:1px}
+.mopt .mb{height:5px;background:var(--bar);margin-top:4px}.mopt .mb i{display:block;height:100%;background:var(--gold)}
+textarea{width:100%;height:150px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-family:var(--mono);font-size:11px;padding:6px}
+.lack{color:var(--crim)}
+#tip{position:fixed;z-index:100;pointer-events:none;display:none;max-width:290px;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:7px 10px;box-shadow:3px 3px 0 rgba(0,0,0,.18);font-size:12px;line-height:1.35}
+#tip h5{margin:0 0 2px;font-size:17px}#tip .ts{color:var(--gold);font-family:var(--serif);font-size:13px;margin-bottom:3px}
+#tip .fl{font-family:var(--serif);font-style:italic;color:var(--mut);font-size:14px;margin:3px 0}
+#tip .ln{margin:1px 0}#tip .ln b{font-family:var(--mono);font-weight:600}
+.rl{padding:4px 0;border-bottom:1px dotted var(--mut);cursor:help}.rl .rn{font-family:var(--serif);font-size:15px;font-weight:600;line-height:1.2}.rl.no .rn{color:var(--mut);font-weight:400}.rl .rs{font-size:11.5px;color:var(--mut);margin-top:1px}.rl .rk{color:var(--gold)}.wsrow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;align-items:center}.wsrow .small{margin:0 4px 0 0}body{overflow-x:auto}
+header,#cult,#app,#quick{min-width:1200px}
+.tbw{display:flex;flex-direction:column;gap:2px}.tsr{display:flex;gap:4px}.tsel{flex:1;min-width:0;width:100%;font-family:var(--serif);font-size:13px;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:2px 4px;cursor:pointer}
+#app{grid-template-columns:240px minmax(700px,1fr) 260px}
+#rbot{padding-bottom:6px}
+.brt{display:flex;align-items:center;gap:3px;padding:2px 0;border-bottom:1px dotted var(--mut)}
+.brt .tn{width:26px;font-family:var(--mono);font-size:11px;color:var(--mut)}
+.brt .bct{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--gold)}
+.brc{width:22px;height:20px;line-height:18px;text-align:center;border:1px solid var(--bar);font-family:var(--serif);font-size:14px;color:var(--mut);opacity:.55;cursor:help}
+.brc.own{border-color:var(--ec,var(--gold));color:var(--ec,var(--crim));opacity:1;background:var(--hl);font-weight:700}
+.aslot{font-family:var(--serif);font-size:13px;color:var(--gold);text-transform:uppercase;letter-spacing:1px;margin:7px 0 2px;border-bottom:1px dotted var(--mut)}
+.arow{display:flex;align-items:center;gap:1px;margin-bottom:1px}
+.arow .ae{width:15px;font-family:var(--serif);font-size:12px;color:var(--crim);text-align:center}
+.ach{width:17px;font:9px var(--mono);color:var(--mut);text-align:center}
+.ac{width:17px;height:16px;border:1px solid var(--bar);font:10px var(--mono);text-align:center;line-height:14px;color:#fff;cursor:help}
+.ac.own{background:var(--ec,var(--jade));border-color:var(--ec,var(--jade))}
+.ac.max{background:var(--ec,var(--gold));border-color:var(--gold)}
+</style>
+<header>
+  <div class="logo">Dao of the Sect<span>&#23447;&#38272;</span></div>
+  <div class="sp"></div>
+  <span class="hint">an idle chronicle of the Five Elements</span>
+  <span class="mono" id="verTag" style="font-size:11px;color:var(--mut);opacity:.8"></span>
+  <button class="btn" data-action="dark" id="darkBtn1">Dark Mode</button>
+</header>
+<div id="cult">
+  <h2>Cultivation</h2>
+  <div class="realm" id="realmName" data-tip="realm:x">Mortal</div>
+  <div class="cbar"><div class="bar"><i id="qiBar"></i></div><div class="mono small" id="qiText"></div></div>
+  <button class="btn" id="btBtn" data-action="breakthrough" data-tip="bt:x">Breakthrough</button>
+  <div class="small mono" id="powerLine"></div>
+</div>
+<div id="app">
+  <aside id="left">
+    <section class="panel">
+      <div class="tabs"><button class="tab sel" data-action="tab" data-tab="inv">Inventory</button><button class="tab" data-action="tab" data-tab="equip">Equipment</button><button class="tab" data-action="tab" data-tab="skills">Skills</button></div>
+      <div id="inv"></div>
+      <div id="equipv" style="display:none"></div>
+      <div id="skills" style="display:none"></div>
+    </section>
+    <section class="panel"><h2>Active Effects</h2><div id="effects"></div></section>
+    <section class="panel" id="rbot"><div class="tabs"><button class="tab sel" data-action="rtab" data-tab="rel">Relic Shelf</button><button class="tab" data-action="rtab" data-tab="arm">Armory</button></div><div id="relics"></div><div id="armory" style="display:none"></div></section>
+    
+  </aside>
+  <main id="center">
+    <div id="grid"></div>
+  </main>
+  <aside id="right"><h2>Cultivation Log</h2><div id="log"></div></aside>
+</div>
+<footer id="quick">
+  <button class="btn" data-action="save">Save</button>
+  <button class="btn" data-action="load">Load</button>
+  <button class="btn" data-action="reset">Reset</button>
+  <button class="btn" data-action="export">Export</button>
+  <button class="btn" data-action="import">Import</button>
+  <button class="btn" data-action="dark" id="darkBtn2">Dark Mode</button>
+  <span class="mono" id="autoSaved" style="font-size:11px;color:var(--mut);opacity:.8;align-self:center"></span>
+</footer>
+<div id="modal" class="hidden"><div class="mbox"><div class="mhead"><h3 id="mtitle"></h3><button class="x" data-action="closemodal">&times;</button></div><div class="mbody" id="mbody"></div></div></div>
+<div id="tip"></div>
+
+<script>
+'use strict';
+/* ===================== DATA ===================== */
+const SAVE_KEY='dao_of_the_sect_v1';
+const GAME_VERSION = 'v0.1.0';
+const SAVE_VERSION = 2;
+const MAXSTEP=40, MAXLV=10, NT=10;
+const EL={
+  wood:{n:'Wood',cn:'\u6728',res:'wood',area:'Forests',counters:'earth'},
+  fire:{n:'Fire',cn:'\u706b',res:'ore',area:'Desert',counters:'metal'},
+  earth:{n:'Earth',cn:'\u571f',res:'stone',area:'Mountains',counters:'water'},
+  metal:{n:'Metal',cn:'\u91d1',res:'leather',area:'Plains',counters:'wood'},
+  water:{n:'Water',cn:'\u6c34',res:'fish',area:'Ocean',counters:'fire'}
+};
+const ELK=Object.keys(EL);
+const RESN={qi:'Qi',stones:'Spirit Stones',wood:'Wood',ore:'Ore',stone:'Stone',leather:'Leather',fish:'Fish',herbs:'Herbs',cores:'Monster Cores',pills:'Breakthrough Pills'};
+const COREK=[];
+ELK.forEach(e=>{for(let g=0;g<NT;g++){COREK.push('core_'+e+'_'+g);RESN['core_'+e+'_'+g]=EL[e].n+' Core T'+(g+1);}RESN['ecore_'+e]=EL[e].n+' Core (any)';});
+for(let g=0;g<NT;g++)RESN['tcore_'+g]='Tier '+(g+1)+' Core (any element)';
+const RESDESC={qi:'Spiritual energy of heaven and earth. Fuels your breakthroughs.',stones:'Crystallised Qi, the currency of cultivators.',wood:'Timber from the Forests (Wood).',ore:'Ore from the Desert (Fire).',stone:'Rock from the Mountains (Earth).',leather:'Hides from the Plains (Metal).',fish:'Catch from the Ocean (Water).',herbs:'Spirit herbs from the Garden.',cores:'Elemental cores torn from defeated beasts.',pills:'Required to cross into a new realm.'};
+const AREAS={
+  library:{name:'Library',cn:'\u85cf\u7d93\u95a3',task:'Study',base:{wood:15,stone:10},flavor:'Dusty scrolls whisper the secrets of the mind.',fx:'+8% Study EXP per level above 1.',unlock:'The Library of Scrolls opens its creaking doors.'},
+  house:{name:'House',cn:'\u8349\u5802',task:'Cook',base:{wood:15,stone:15},flavor:'A modest hearth where rice and tea simmer.',fx:'+8% Cook speed per level above 1.',unlock:'A warm hearth now burns in your House.'},
+  dojo:{name:'Dojo',cn:'\u6b66\u9928',task:'Practice',base:{wood:12,stone:12},flavor:'Wooden dummies, worn by a thousand strikes.',fx:'+8% Practice EXP per level above 1.',unlock:'The Dojo rings with the first shout of the sect.'},
+  garden:{name:'Garden',cn:'\u85e5\u5712',task:'Tend',base:{wood:10,stone:10},flavor:'Spirit herbs drink the morning dew.',fx:'+8% herb yield per level above 1. Higher levels unlock rarer herbs.',unlock:'The Garden plots are tilled and ready.'},
+  meditation:{name:'Meditation Area',cn:'\u975c\u5ba4',task:'Meditate / Build',base:{wood:20,stone:20},flavor:'A bamboo mat beneath a gnarled pine. Silence.',fx:'+8% Qi per Meditate per level above 1.',unlock:''},
+  workshop:{name:'Workshop',cn:'\u5de5\u574a',task:'Forge',base:{wood:15,stone:10},flavor:'Hammer and anvil sing in time with the Dao.',fx:'+8% Forge speed per level above 1. Higher levels unlock finer gear.',unlock:'The Workshop forge is lit for the first time.'},
+  grotto:{name:'Grotto',cn:'\u4e39\u6d1e',task:'Brew',base:{wood:15,stone:20},flavor:'A damp cave where alchemical fires never die.',fx:'+8% Brew speed per level above 1. Higher levels unlock more pills.',unlock:'Cauldron smoke curls from the Grotto.'},
+  gate:{name:'Gate',cn:'\u5c71\u9580',task:'Fight',base:{wood:20,stone:15},flavor:'Beyond the gate, beasts prowl under the moon.',fx:'+8% Fight speed per level above 1. Higher levels allow stronger monsters.',unlock:'The sect Gate is raised. Beasts gather beyond.'},
+  path:{name:'Path',cn:'\u5c71\u5f91',task:'Gather',base:{wood:10,stone:5},flavor:'A winding track to the wild lands of the Five Elements.',fx:'+8% Gather yield per level above 1.',unlock:'A trodden Path now leads out into the wilds.'}
+};
+const GRID_ORDER=['library','house','dojo','garden','meditation','workshop','grotto','gate','path'];
+const TASKS={
+  meditate:{name:'Meditate',area:'meditation',base:5,desc:'Circulate Qi in the Meditation Area to gain Qi.'},
+  study:{name:'Study',area:'library',base:8,desc:'Read in the Library to train your active Mental Skill.'},
+  practice:{name:'Practice',area:'dojo',base:8,desc:'Drill in the Dojo to train your active Physical Skill.'},
+  gather:{name:'Gather',area:'path',base:6,desc:'Walk the Path and gather resources from the selected Outside Area.'},
+  cook:{name:'Cook',area:'house',base:8,desc:'Cook the selected dish for a timed food buff.'},
+  build:{name:'Build',area:null,base:15,desc:'Upgrade a Main Area by one level. Level 0 areas must be built before use.'},
+  fight:{name:'Fight',area:'gate',base:0,desc:'Idle-battle the monster selected for this Task Box. Drops Spirit Stones and Tier-matching Monster Cores (never Qi or Skill EXP).'},
+  tend:{name:'Tend',area:'garden',base:12,desc:'Grow the selected herb in the Garden.'},
+  forge:{name:'Forge',area:'workshop',base:15,desc:'Forge or refine the selected equipment in the Workshop.'},
+  brew:{name:'Brew',area:'grotto',base:15,desc:'Brew the selected pill or elixir in the Grotto.'},
+  idle:{name:'Empty',area:null,base:0,desc:'This Task Box is empty.'}
+};
+const TASK_ORDER=['meditate','study','practice','gather','cook','build','fight','tend','forge','brew'];
+const MULTI={study:1,practice:1,gather:1,cook:1,build:1,fight:1,tend:1,forge:1,brew:1}; // base tasks that need a second (target) choice
+const OUTSIDE=ELK; // Forests=wood, Desert=fire, Mountains=earth, Plains=metal, Ocean=water
+const SKILLS=[
+  {id:'heartEye',type:'mental',name:"Heart's Eye",fx:{fightSpeed:.03},desc:'Sees the flow of battle before it happens.'},
+  {id:'spiritSense',type:'mental',name:'Spiritual Sense',fx:{loot:.05},desc:'Perceives the treasures hidden in a fallen beast.'},
+  {id:'clearMirror',type:'mental',name:'Clear Mirror Heart',fx:{exp:.04},desc:'A still mind learns twice as fast.'},
+  {id:'qiCirc',type:'mental',name:'Primordial Qi Circulation',fx:{qi:.05},desc:'The oldest breathing method of the Dao.'},
+  {id:'fiveHarmony',type:'mental',name:'Five Elements Harmony',fx:{craftSpeed:.04,craftCost:.015},desc:'Material and spirit, working as one.'},
+  {id:'earthVein',type:'mental',name:'Earth-Vein Resonance',fx:{gatherSpeed:.03,buildSpeed:.03},desc:'Feel the veins of the earth beneath your feet.'},
+  {id:'voidSplit',type:'mental',name:'Void Splitting',fx:{},desc:'Divide your attention. +1 Task Box per level (Max Level 5), opening an additional Task Box in the Meditation Area.',mult:4,max:5,libLv:3},
+  {id:'sword',type:'physical',name:'Sword Arts',fx:{attack:.04,fightSpeed:.02},desc:'Steel is only an extension of intent.'},
+  {id:'ironBody',type:'physical',name:'Iron Body',fx:{defense:.02,success:.015},desc:'Flesh tempered like a blade.'},
+  {id:'lightness',type:'physical',name:'Lightness Skill',fx:{gatherSpeed:.03,fightSpeed:.02},desc:'Walk on reeds and leave no ripple.'},
+  {id:'palm',type:'physical',name:'Mountain-Splitting Palm',fx:{gatherYield:.04,buildSpeed:.03},desc:'A palm that shatters boulders into building stones.'},
+  {id:'forgings',type:'physical',name:'Ten-Thousand Forgings Body',fx:{forgeSpeed:.04,tendSpeed:.04},desc:'Hands hardened by ten thousand hammer blows.'}
+];
+const SK=Object.fromEntries(SKILLS.map(s=>[s.id,s]));
+const FXN={fightSpeed:'Fight speed',loot:'Loot / core drops',exp:'Study & Practice EXP',qi:'Qi gain',craftSpeed:'Crafting speed',craftCost:'Crafting cost',gatherSpeed:'Gather speed',buildSpeed:'Build speed',gatherYield:'Gather yield',attack:'Attack power',defense:'Defense power',success:'Fight success',forgeSpeed:'Forge speed',tendSpeed:'Tend speed'};
+const HERBS=[
+  {id:'grass',name:'Spirit Grass',el:'wood',lv:1,t:10,y:2,flavor:'Humble, but every alchemist begins here.'},
+  {id:'lotus',name:'Cinnabar Lotus',el:'fire',lv:2,t:14,y:3,flavor:'Blooms only where warm Qi pools.'},
+  {id:'ginseng',name:'Earth Ginseng',el:'earth',lv:3,t:18,y:5,flavor:'Its root grows deeper than the sect wall.'},
+  {id:'orchid',name:'Golden Orchid',el:'metal',lv:4,t:22,y:8,flavor:'Petals ring faintly like tiny bells.'},
+  {id:'lily',name:'Moon Water Lily',el:'water',lv:5,t:26,y:12,flavor:'Opens once beneath the full moon.'},
+  {id:'fungus',name:'Jade Thunder Fungus',el:'wood',lv:6,t:30,y:18,flavor:'Grows only where lightning has struck twice.'},
+  {id:'blossom',name:'Phoenix Ash Blossom',el:'fire',lv:7,t:34,y:27,flavor:'Rises again from its own embers every dawn.'},
+  {id:'root',name:'Dragon-Bone Root',el:'earth',lv:8,t:38,y:40,flavor:'Said to be the spine of a sleeping mountain.'},
+  {id:'fern',name:'Starmetal Fern',el:'metal',lv:9,t:42,y:60,flavor:'Its fronds cut the wind that touches them.'},
+  {id:'kelp',name:'Nine-Sea Pearl Kelp',el:'water',lv:10,t:46,y:90,flavor:'Pearls cling to it like dew to a spider web.'}
+];
+const HB=Object.fromEntries(HERBS.map(h=>[h.id,h]));
+const fmtDur=s=>s>=60?(s/60)+' min':s+'s';
+const COOKT=[8,10,12,15,18,22,26,30,34,40];
+const FOOD_FISH=[3,8,20,50,120,300,550,900,1400,2000],FOOD_SPD=[.10,.18,.28,.40,.55,.75,.98,1.25,1.55,2.00],FOOD_DUR=[300,480,720,900,1200,1800,2400,3000,3600,4200];
+const DRINK_HERB=[3,8,20,50,120,300,550,900,1400,2000],DRINK_EXP=[.15,.25,.40,.60,.85,1.20,1.60,2.10,2.70,3.40],DRINK_DUR=[300,480,720,900,1200,1800,2400,3000,3600,4200];
+const FOODN=['Steamed River Carp','Pan-Seared Silver Perch','Braised Golden Sturgeon','Jade-Scale Eel Feast','Abyssal Dragon-Fish Banquet','Immortal Leviathan Sashimi','Starlit Koi Hotpot','Nine-Seas Dragon Banquet','Void-Tide Whale Feast','Chaos-Origin Carp Platter'];
+const FOODF=['Plain, warm, and quietly nourishing.','Crisp skin, sweet flesh, and a hum of Qi.','Slow-braised until the scales turn to gold.','Each bite slides down like a river of jade.','A banquet fit for the dragon kings themselves.','Raw, pure, and older than the sect.','Constellations float in the broth.','Nine seas, nine flavors, one plate.','Too vast to finish in a single sitting.','The first fish, before the first river.'];
+const DRINKN=['Spirit-Grass Dew Tea','Mist-Leaf Green Brew','Cloud-Peak Oolong','Jade-Marrow Nectar','Nine-Lotus Spirit Wine','Celestial Peach Ambrosia','Starlight Dew Tea','Ninth-Heaven Jade Wine','Void-Bloom Nectar','Dao-Origin Ambrosia'];
+const DRINKF=['Bitter on the tongue, sweet to the mind.','Steeped in mountain mist until the leaves unfurl.','Grown where the clouds touch the peak.','Thick as honey, cold as a winter spring.','Nine lotuses, one cup, and a clear head.','One sip and the heavens grow quiet.','Each sip tastes of distant stars.','Poured only for those who ascend.','It blooms in the empty space between worlds.','One drop, and you remember being born.'];
+const FOODS=[
+  ...FOODN.map((n,i)=>({id:'food'+i,kind:'food',tier:i,name:n,lv:i+1,t:COOKT[i],cost:{fish:FOOD_FISH[i]},buff:'speed',val:FOOD_SPD[i],dur:FOOD_DUR[i],desc:'+'+Math.round(FOOD_SPD[i]*100)+'% global task speed for '+fmtDur(FOOD_DUR[i])+'.',flavor:FOODF[i]})),
+  ...DRINKN.map((n,i)=>({id:'drink'+i,kind:'drink',tier:i,name:n,lv:i+1,t:COOKT[i],cost:{herbs:DRINK_HERB[i]},buff:'exp',val:DRINK_EXP[i],dur:DRINK_DUR[i],desc:'+'+Math.round(DRINK_EXP[i]*100)+'% Mental &amp; Physical Skill EXP gain for '+fmtDur(DRINK_DUR[i])+'.',flavor:DRINKF[i]}))
+];
+const FD=Object.fromEntries(FOODS.map(f=>[f.id,f]));
+const TIER_HERBS=[4,10,24,60,140,320,550,900,1400,2000],TIER_CORES=[1,1,2,2,3,3,4,4,5,5];
+const QI_VAL=[.20,.35,.55,.80,1.10,1.50,2.00,2.60,3.30,4.20],CB_VAL=[.15,.30,.50,.75,1.00,1.30,1.70,2.20,2.80,3.50];
+const PILL_DUR=[120,180,240,300,420,600,780,960,1200,1500],PILL_T=[12,15,18,22,26,30,34,38,42,46];
+const QIN=['Dewdrop Qi Incense','Jade Stream Qi Incense','Lotus Heart Qi Incense','Cloud-Sea Qi Incense','Nine-Heavens Qi Incense','Primordial Qi Incense','Void-Mist Qi Incense','Thousand-Dao Qi Incense','Tribulation-Smoke Qi Incense','Immortal Origin Qi Incense'];
+const QIF=['A single drop of dawn, folded into a pill.','Qi runs clear as a mountain brook.','Warm as a lotus opening at noon.','The sea of clouds fills your lungs.','Heaven itself breathes in time with you.','The first breath, before heaven had a name.','Smoke curls into the shape of empty sky.','A thousand paths of breath, one fragrance.','Even lightning stills to inhale it.','The scent of a body that will not die.'];
+const CBN=['Vigor Elixir','Iron-Bone Elixir','Tiger-Marrow Elixir','Dragon-Blood Elixir','Thunderclap Elixir','Immortal War Elixir','Void-Rend Elixir','Mahayana War Elixir','Tribulation-Fire Elixir','Immortal Sovereign Elixir'];
+const CBF=['Blood runs hot. Bones feel light.','Bones ring like struck bronze.','Marrow of a mountain tiger, burned to a glow.','Dragon blood answers your heartbeat.','Lightning lives in the fist.','Even the heavens hesitate to meet your blow.','Space bends around every strike.','Your fist carries a great vehicle of Dao.','Heavenly lightning bows to your blow.','You are the war that heaven fears.'];
+const BTN=['Qi Gathering Pill','Foundation Pill','Golden Core Pill','Nascent Soul Pill','Soul Transformation Pill','Void Refinement Pill','Body Integration Pill','Mahayana Pill','Tribulation Pill','True Immortal Pill'];
+const BTR=['Qi Gathering','Foundation Establishment','Core Formation','Nascent Soul','Soul Transformation','Void Refinement','Body Integration','Mahayana','Tribulation Transcendence','True Immortal'];
+const BTF=['The first pill every disciple learns to burn.','Lays the foundation stone beneath the sea of Qi.','A golden bead, round and without flaw.','An infant soul stirs within the dantian.','Soul and Dao draw one breath.','Void and self begin to blur.','Body and heaven become one vessel.','A great vehicle carries the Dao across.','Lightning falls, and you do not.','Death forgets your name.'];
+const BT_HERBS=[2,3,4,6,8,11,15,20,27,36],BT_CORES=[1,1,1,1,1,1,2,2,2,2];
+const PILLS=[
+  ...QIN.map((n,i)=>({id:'qiI'+i,kind:'qi',tier:i,name:n,lv:i+1,t:PILL_T[i],cost:{herbs:TIER_HERBS[i],['tcore_'+i]:TIER_CORES[i]},buff:'qi',val:QI_VAL[i],dur:PILL_DUR[i],desc:'+'+Math.round(QI_VAL[i]*100)+'% Meditate Qi gain for '+fmtDur(PILL_DUR[i])+'.',flavor:QIF[i]})),
+  ...CBN.map((n,i)=>({id:'cbE'+i,kind:'cb',tier:i,name:n,lv:i+1,t:PILL_T[i],cost:{herbs:TIER_HERBS[i],['tcore_'+i]:TIER_CORES[i]},buff:'power',val:CB_VAL[i],dur:PILL_DUR[i],desc:'+'+Math.round(CB_VAL[i]*100)+'% total Combat Power for '+fmtDur(PILL_DUR[i])+'.',flavor:CBF[i]})),
+  ...ELK.map((e,i)=>({id:'pill_'+e,kind:'ward',name:EL[e].n+' Ward Pill',lv:2+Math.floor(i/2),t:14,cost:{herbs:2,['ecore_'+e]:1},buff:'elem',el:e,dur:150,desc:'Imbues you with '+EL[e].n+' affinity for 2.5 minutes, countering '+EL[EL[e].counters].n+' monsters.',flavor:'The color of '+EL[e].n+' swirls within the pill.'})),
+  ...BTN.map((n,i)=>({id:'btp'+i,kind:'bt',bt:i,name:n,lv:i+1,t:20+4*i,cost:{herbs:BT_HERBS[i],['tcore_'+i]:BT_CORES[i]},buff:'bt',dur:0,desc:'Tier '+(i+1)+' pill: consumed to enter '+BTR[i]+' and to advance through its stages.',flavor:BTF[i]}))
+];
+const PL=Object.fromEntries(PILLS.map(p=>[p.id,p]));
+BTN.forEach((n,i)=>{RESN['bt'+i]=n;});
+const SLOTS=[
+  {id:'rhand',name:'Main Hand',short:'Main Hand',res:'ore',p:10,c:12,names:['Verdant Staff','Ember Gauntlets','Granite War Hammer','Gilded Straight Sword','Tidal Rope-Dart']},
+  {id:'lhand',name:'Off Hand',short:'Off Hand',res:'wood',p:6,c:10,names:['Willow Gourd','Cinder Seal','Boulder Bell','Gilded Mirror','Tidal Comb']},
+  {id:'head',name:'Head',short:'Head',res:'leather',p:4,c:8,names:['Leaf-Weave Cap','Ember Hood','Granite Cowl','Gilded Helm','Scale Crown']},
+  {id:'body',name:'Body',short:'Body',res:'leather',p:8,c:14,names:['Leaf-Weave Robe','Ember Robe','Granite Vest','Gilded Cuirass','Dragon-Scale Robe']},
+  {id:'feet',name:'Feet',short:'Feet',res:'leather',p:4,c:8,names:['Leaf Sandals','Ember Boots','Granite Greaves','Gilded Boots','Tide Sandals']}
+];
+const SLOTK=SLOTS.map(x=>x.id);
+const SLT=Object.fromEntries(SLOTS.map(x=>[x.id,x]));
+const TIERP=['Crude','Sturdy','Fine','Spirit','Jade','Celestial','Void','Primal','Immortal','Dao-Forged'];
+const EQUIP=[];
+SLOTS.forEach(sl=>{ELK.forEach((el,ei)=>{for(let t=0;t<NT;t++){const cost={[sl.res]:Math.ceil(sl.c*Math.pow(1.6,t))};if(t>=1)cost['core_'+el+'_'+t]=t+1;EQUIP.push({id:sl.id+'_'+el+'_'+t,name:TIERP[t]+' '+sl.names[ei],slot:sl.id,el:el,tier:t,p:Math.round(sl.p*Math.pow(3,t)),lv:t+1,cost:cost});}});});
+const EQ=Object.fromEntries(EQUIP.map(e=>[e.id,e]));
+const MAXREFINE=10;
+const MONS=[];
+(function(){
+  const names={wood:['Forest Wolf','Thorn Boar','Green-Fur Tiger','Ancient Treant','Jade-Bark Qilin','Verdant Thunder Stag','Spirit-Root Mammoth','World-Seed Guardian','Bodhi Grove Sovereign','Heavenly Wood Dragon'],fire:['Ember Fox','Magma Lizard','Flame Qilin','Vermilion Bird','Cinder Phoenix','Lava-Core Salamander','Nine-Flame Peng','Solar Furnace Lion','Calamity Fire Roc','Sun-Crow Sovereign'],earth:['Rock Beetle','Stone Ape','Granite Colossus','Earth-Dragon Tortoise','Mountain Titan','Crystal-Vein Basilisk','Jade-Mountain Elephant','Continent-Back Turtle','Pillar-of-Heaven Giant','Primordial Behemoth'],metal:['Iron-Beak Hawk','Steel Rhino','Gilded Panther','Golden Lion','Jade-Steel Roc','Blade-Wing Mantis','Starmetal Boar','Ten-Thousand Sword Eagle','Cleaving-Light Qilin','Heavenly White Tiger'],water:['River Serpent','Reef Shark','Azure Crocodile','Abyssal Leviathan','Tide Kraken','Moon-Tide Whale','Storm-Sea Hydra','Nine-Current Turtle','Frost-Pearl Dragon','Azure Dragon King']};
+  const base={wood:6,fire:11,earth:8,metal:14,water:7};
+  const gate=[1,2,3,4,5,6,7,8,9,10];
+  ELK.forEach(e=>{for(let t=0;t<NT;t++){MONS.push({id:e+'_'+t,name:names[e][t],el:e,tier:t,power:Math.round(base[e]*Math.pow(3.3,t)),stones:Math.round(2*Math.pow(2.2,t)),core:.10+.07*t,gate:gate[t]});}});
+})();
+const MON=Object.fromEntries(MONS.map(m=>[m.id,m]));
+
+/* ===================== BOSS TRIALS, BOSS RELICS & ARMORY ===================== */
+const BOSS_RELIC_DROP=.04, BOSS_PW=1.3, ARM_BASE=.001, ARM_REFINE=.25;
+const pf=x=>String(+(x*100).toFixed(2));
+const BOSSN={
+  wood:['Thornmaw the Gnarled','Verdant Matriarch','Rotroot Warden','Moss-Crown Behemoth','Sylvan Thunder Lord','Bloom-Fang Empress','Heartwood Colossus','Evergreen Calamity','Canopy Asura King','Yggdrasil Reborn'],
+  fire:['Cinderjaw Hound','Magma-Hide Tyrant','Blazewing Matron','Scorch-Crown Warlord','Pyre Sovereign','Ashen Sun Drake','Furnace-Heart Titan','Nine-Sun Inferno Lord','Eclipse Flame Emperor','Primal Ember Avatar'],
+  earth:['Quarry Hulk','Cairn-Back Brute','Obsidian Warden','Fault-Line Juggernaut','Tremor Sovereign','Geode Tyrant','Mountain-Heart Colossus','Bedrock Calamity','Tectonic Emperor','Axis-of-World Titan'],
+  metal:['Rust-Fang Marauder','Bladehide Warlord','Gilded Executioner','Ironclad Matriarch','Thousand-Edge Sovereign','Gleaming Star Tyrant','Starforged Colossus','Sunder-Light Calamity','Celestial Blade Emperor','Origin Sword Avatar'],
+  water:['Brine Stalker','Tidecaller Matron','Undertow Warlord','Maelstrom Warden','Riptide Sovereign','Moonwave Tyrant','Abyssal Colossus','Tsunami Calamity','Frozen-Depth Emperor','Primordial Ocean Avatar']
+};
+const BBASE={wood:6,fire:11,earth:8,metal:14,water:7};
+const BOSSES=[],BOSS={};
+ELK.forEach(e=>{for(let t=0;t<NT;t++){const b={id:'boss_'+e+'_'+t,boss:true,name:BOSSN[e][t],el:e,tier:t,power:Math.round(BBASE[e]*BOSS_PW*Math.pow(3.3,t)),stones:Math.round(3*Math.pow(2.2,t)),core:.12+.07*t,gate:t+1};BOSSES.push(b);BOSS[b.id]=b;}});
+const TRIALS=[];
+for(let t=0;t<NT;t++){const o={id:'trial_'+t,trial:true,name:'Boss Trial T'+(t+1),el:'trial',tier:t,power:Math.round(9.2*BOSS_PW*Math.pow(3.3,t)),stones:Math.round(3*Math.pow(2.2,t)),core:.12+.07*t,gate:t+1};TRIALS.push(o);MON[o.id]=o;}
+const RTYPES=['Sword','Spear','Bell','Mirror','Pagoda','Cauldron','Seal','Crown','Robe','Boots','Fan','Banner','Shield','Lantern'];
+const BRPFX={
+  wood:['Greenleaf','Thornwood','Mossheart','Bloomveil','Sylvan Thunder','Heartwood','Ancient Treant','Evergreen','Bodhi','World-Tree'],
+  fire:['Ember','Cinderflame','Magma-Core','Scarlet Sun','Pyre','Ashen Phoenix','Furnace-Heart','Nine-Sun','Eclipse','Primal Flame'],
+  earth:['Granite','Cairn','Obsidian','Fault-Line','Tremor','Geode','Mountain-Heart','Bedrock','Tectonic','World-Axis'],
+  metal:['Rustfang','Bladehide','Gilded','Ironclad','Thousand-Edge','Starlight','Starforged','Sunder-Light','Celestial','Origin-Steel'],
+  water:['Brine','Tidecaller','Undertow','Maelstrom','Riptide','Moonwave','Abyssal','Tsunami','Frozen-Depth','Primordial-Sea']
+};
+const BRSTAT={wood:['qi','herb'],fire:['craft','attack'],earth:['defense','buildCost'],metal:['exp','core'],water:['gatherYield','fightSpeed']};
+const STATN={qi:'Qi per Meditate',herb:'Garden herb yield',craft:'Forge, Brew & Cook speed',attack:'Attack power',defense:'Defense power',buildCost:'Build cost reduction',exp:'Study & Practice EXP',core:'Monster Core drops',gatherYield:'Gather yield',fightSpeed:'Fight speed',loot:'Loot (stones & core chance)'};
+const ALLSTATS=['qi','herb','craft','defense','buildCost','exp','core','gatherYield','fightSpeed','loot'];
+const BRELICS=[],BR={},BRB={};
+ELK.forEach((e,ei)=>{for(let t=0;t<NT;t++){const ty=RTYPES[(t*5+ei)%RTYPES.length];const r={id:'br_'+e+'_'+t,el:e,tier:t,type:ty,boss:'boss_'+e+'_'+t,name:BRPFX[e][t]+' '+ty,stat:BRSTAT[e][t%2],val:.005*(t+1)};r.flavor='Torn from '+BOSSN[e][t]+'. '+EL[e].n+' qi lingers in the '+ty.toLowerCase()+'.';BRELICS.push(r);BR[r.id]=r;BRB[r.boss]=r;}});
+const ARM={
+  rhand:{wood:'qi',fire:'attack',earth:'defense',metal:'loot',water:'fightSpeed'},
+  lhand:{wood:'herb',fire:'craft',earth:'buildCost',metal:'core',water:'gatherYield'},
+  head:{wood:'exp',fire:'craft',earth:'defense',metal:'exp',water:'qi'},
+  body:{wood:'herb',fire:'attack',earth:'defense',metal:'core',water:'fightSpeed'},
+  feet:{wood:'gatherYield',fire:'fightSpeed',earth:'buildCost',metal:'loot',water:'gatherYield'}
+};
+let RC=null;
+function armVal(e){return ARM_BASE*(e.tier+1)*(1+ARM_REFINE*(S.gear[e.id]||0));}
+function tierComplete(t){return BRELICS.every(r=>r.tier!==t||S.brelics[r.id]);}
+function tierRes(){let s=0;for(let t=0;t<NT;t++)if(tierComplete(t))s+=.02*(t+1);return s;}
+function relX(){
+  if(RC)return RC;const o={},add=(k,v)=>{o[k]=(o[k]||0)+v;};
+  for(const id in S.gear){const e=EQ[id];if(e)add(ARM[e.slot][e.el],armVal(e));}
+  for(const r of BRELICS)if(S.brelics[r.id])add(r.stat,r.val);
+  const tr=tierRes();if(tr>0)for(const k of ALLSTATS)add(k,tr);
+  return RC=o;
+}
+function armSums(){const o={};for(const id in S.gear){const e=EQ[id];if(!e)continue;const k=ARM[e.slot][e.el];o[k]=(o[k]||0)+armVal(e);}return o;}
+function tryBossRelic(m){
+  const r=BRB[m.id];if(!r||S.brelics[r.id])return;
+  if(Math.random()>=BOSS_RELIC_DROP)return;
+  S.brelics[r.id]=true;RC=null;
+  addLog('From the fallen <b>'+m.name+'</b> falls a relic: <b>'+r.name+'</b> (+'+pf(r.val)+'% '+STATN[r.stat]+'). '+r.flavor,'gold');
+  if(tierComplete(r.tier))addLog('The five relics of Tier '+(r.tier+1)+' resonate. <b>Tier Resonance</b> awakens: +'+pf(.02*(r.tier+1))+'% All Stats.','gold');
+}
+function trialTip(m,f){
+  const t=m.tier,bs=ELK.map(e=>BOSS[('boss_'+e+'_'+t)]);
+  let b=fl('Each fight summons one of five elemental bosses at random, so you cannot prepare for a single element. Raw power matters most.')+ln('Your Power: <b>'+fmt(f.power)+'</b>')+ln('Timer: <b>~'+f.time.toFixed(1)+'s</b> (no counter assumed)');
+  bs.forEach(x=>{const s=fightStats(x),r=BRB[x.id];b+=ln(EL[x.el].cn+' <b>'+x.name+'</b> · Power '+fmt(x.power)+' · '+s.success.toFixed(0)+'%'+(s.counter?' (counter)':'')+' · '+(S.brelics[r.id]?'<span style="color:var(--jade)">relic ✓</span>':'relic '+pf(BOSS_RELIC_DROP)+'%'));});
+  b+=ln('Rewards: ~'+Math.round(3*Math.pow(2.2,t))+' Spirit Stones and a '+Math.round((.12+.07*t)*100)+'% chance of a matching-element Core T'+(t+1))+ln('Requires Gate Lv '+m.gate);
+  return H('Boss Trials · Tier '+(t+1),'Random Elemental Boss',b);
+}
+function trialSection(){
+  let h='<h4>Boss Trials — Random Elemental Bosses</h4><div class="small" style="margin:0 0 6px">A sixth area: every fight summons one of the five elemental bosses of the tier at random (50 bosses, 50 relics). '+pf(BOSS_RELIC_DROP)+'% relic chance per victory.</div><div class="mgrid">';
+  TRIALS.forEach(m=>{const f=fightStats(m),dis=lvl('gate')<m.gate,have=BRELICS.filter(r=>r.tier===m.tier&&S.brelics[r.id]).length;
+    h+=opt({title:'T'+(m.tier+1)+' Boss Trial',sub:dis?'Requires Gate Lv '+m.gate:'~Power '+fmt(m.power)+' · '+f.time.toFixed(1)+'s · Relics '+have+'/5',sel:S.cfg.gate===m.id,dis:dis,act:'setcfg',data:{key:'gate',val:m.id},tip:'mon:'+m.id});});
+  return h+'</div>';
+}
+function bossRelicHtml(){
+  const n=BRELICS.filter(r=>S.brelics[r.id]).length;
+  let h='<div class="cat">Boss Trial Relics · '+n+'/50</div>';
+  for(let t=0;t<NT;t++){const rs=BRELICS.filter(r=>r.tier===t),c=rs.filter(r=>S.brelics[r.id]).length;
+    h+='<div class="brt" data-tip="bres:'+t+'"><span class="tn">T'+(t+1)+'</span>'+rs.map(r=>'<span class="brc el-'+r.el+(S.brelics[r.id]?' own':'')+'" data-tip="brelic:'+r.id+'">'+EL[r.el].cn+'</span>').join('')+'<span class="bct">'+(c===5?'★':c+'/5')+'</span></div>';}
+  return h;
+}
+let armHtml='';
+function updateArmory(){
+  const el=$('#armory');if(!el||el.style.display==='none')return;
+  let crafted=0,refl=0;for(const id in S.gear)if(EQ[id]){crafted++;refl+=S.gear[id];}
+  let h='<div class="small" style="margin:0 0 4px">Crafted <b>'+crafted+'/250</b> · Refine levels <b>'+refl+'/2500</b>. Every piece you forge is enshrined here forever and grants its passive even when unequipped (+25% of its base per refine level).</div>';
+  const sm=armSums(),ks=Object.keys(sm);
+  h+='<div class="cat">Armory Bonuses</div>'+(ks.length?ks.map(k=>'<div class="eff"><span>'+STATN[k]+'</span><span class="mono">+'+pf(sm[k])+'%</span></div>').join(''):'<div class="small">Forge gear in the Workshop to begin your collection.</div>');
+  h+='<div class="arow" style="margin-top:6px"><span class="ae"></span>'+Array.from({length:NT},(_,t)=>'<span class="ach">'+(t+1)+'</span>').join('')+'</div>';
+  SLOTS.forEach(sl=>{h+='<div class="aslot">'+sl.name+'</div>';ELK.forEach(e=>{h+='<div class="arow"><span class="ae">'+EL[e].cn+'</span>';for(let t=0;t<NT;t++){const id=sl.id+'_'+e+'_'+t,g=S.gear[id];h+='<span class="ac el-'+e+(g===undefined?'':g>=MAXREFINE?' own max':' own')+'" data-tip="arm:'+id+'">'+(g===undefined?'':g)+'</span>';}h+='</div>';});});
+  if(h===armHtml)return;armHtml=h;el.innerHTML=h;
+}
+
+const REALMS=['Qi Gathering','Foundation Establishment','Core Formation','Nascent Soul','Soul Transformation','Void Refinement','Body Integration','Mahayana','Tribulation Transcendence','True Immortal'];
+const STAGES=['Early','Middle','Late','Peak'];
+const BUFFN={qi:'Qi Flow',exp:'Insight',power:'Vigor',speed:'Swift Hands'};
+
+/* ===================== STATE ===================== */
+const DEFCFG={library:'qiCirc',dojo:'sword',path:'wood',gate:'wood_0',garden:'grass',house:'food0',workshop:'rhand_wood_0',grotto:'qiI0'};
+function newState(){
+  const res={qi:0,stones:0,wood:20,ore:0,stone:20,leather:0,fish:0,herbs:0};
+  COREK.forEach(k=>res[k]=0);for(let i=0;i<NT;i++)res['bt'+i]=0;
+  const skills={};SKILLS.forEach(s=>skills[s.id]={lv:0,exp:0});
+  const areas={};for(const a in AREAS)areas[a]=0;areas.meditation=1;areas.path=1;
+  return {v:SAVE_VERSION,res,step:0,areas,skills,boxes:[newBox()],cfg:{...DEFCFG},gear:{},equip:{rhand:null,lhand:null,head:null,body:null,feet:null},buffs:{},brelics:{},log:[],dark:false,saved:Date.now(),seen:{}};
+}
+function newBox(){return {task:'meditate',prog:0,paid:null,paused:false,target:'path',stat:'',dur:5,cfg:{...DEFCFG}};}
+let S=newState();
+let quiet=false;
+const D={grid:true};
+let M=null; // current modal
+let hist=Array.from({length:10},()=>({})),cur={},secAcc=0,fightAgg={},aggT=0;
+
+/* ===================== HELPERS ===================== */
+const $=s=>document.querySelector(s);
+const lvl=a=>S.areas[a]||0;
+const lb=a=>lvl(a)>=1?.08*(lvl(a)-1):0;
+const areaName=a=>AREAS[a].name;
+const rr=x=>Math.floor(x)+(Math.random()<x%1?1:0);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const pct=x=>Math.round(x*100)+'%';
+function bonus(k){let t=0;for(const s of SKILLS){if(s.fx[k])t+=s.fx[k]*S.skills[s.id].lv;}return t;}
+function buffVal(k){const b=S.buffs[k];return b&&b.rem>0?b.val:0;}
+function rel(k){return relX()[k]||0;}
+const MAXBOXES=15; // 1 initial + 5 Void Splitting (+1 per level, max Lv 5) + 9 realm Early stages
+function voidBoxes(){return Math.min(5,S.skills.voidSplit.lv);}
+function realmBoxes(step){if(step===undefined)step=S.step;return step<1?0:Math.min(9,Math.floor((step-1)/4)+1);}
+function nBoxes(){return Math.min(MAXBOXES,1+voidBoxes()+realmBoxes());}
+function boxList(){return S.boxes.slice(0,nBoxes());}
+function totalCores(){return COREK.reduce((a,k)=>a+S.res[k],0);}
+function getRes(k){if(k==='cores')return totalCores();if(k==='pills')return Array.from({length:NT},(_,i)=>i).reduce((a,i)=>a+(S.res['bt'+i]||0),0);if(k.startsWith('tcore_')){const sfx='_'+k.slice(6);return COREK.filter(x=>x.endsWith(sfx)).reduce((a,x)=>a+S.res[x],0);}if(k.startsWith('ecore_')){const pre='core_'+k.slice(6)+'_';return COREK.filter(x=>x.startsWith(pre)).reduce((a,x)=>a+S.res[x],0);}return S.res[k]||0;}
+function fmt(n){return Math.floor(n).toLocaleString('en-US');}
+function skillNeed(id){const s=SK[id];return Math.round(30*Math.pow(1.4,S.skills[id].lv)*(s.mult||1));}
+function skillMax(id){return SK[id].max||50;}
+function qiNeed(step){return Math.round(50*Math.pow(1.9,step));}
+function qiCap(){return Math.max(100,Math.round(qiNeed(Math.min(S.step,MAXSTEP-1))*1.25));}
+function realmName(step){if(step===0)return 'Mortal (Tier 0)';return REALMS[Math.floor((step-1)/4)]+' \u2014 '+STAGES[(step-1)%4];}
+function needsPill(){return S.step<MAXSTEP;}
+function btReq(s){if(s<=0)return {tier:0,n:1};const N=Math.floor((s-1)/4)+1,st=(s-1)%4;return st===0?{tier:N-1,n:2*N}:st===1?{tier:N-1,n:3*N}:st===2?{tier:N-1,n:5*N}:{tier:N,n:N+1};}
+function btN(){return btReq(S.step).n;}
+function btIdx(){return btReq(S.step).tier;}
+function craftDisc(){return Math.min(.5,bonus('craftCost'));}
+function discount(c){if(!c)return c;const o={},d=craftDisc();for(const k in c)o[k]=Math.max(1,Math.ceil(c[k]*(1-d)));return o;}
+function costNames(c,html){return Object.entries(c).map(([k,v])=>{const s=fmt(v)+' '+RESN[k];return html&&getRes(k)<v?`<span class="lack">${s}</span>`:s;}).join(', ');}
+function canAfford(c){for(const k in c)if(getRes(k)<c[k])return false;return true;}
+function pay(c){const taken={};for(const k in c){let n=c[k];
+    if(k==='cores'||k.startsWith('ecore_')||k.startsWith('tcore_')){
+      const pre='core_'+k.slice(6)+'_';
+      const keys=(k==='cores'?COREK.slice():k.startsWith('tcore_')?COREK.filter(x=>x.endsWith('_'+k.slice(6))):COREK.filter(x=>x.startsWith(pre))).sort((a,b)=>(+a.split('_')[2])-(+b.split('_')[2]));
+      for(const kk of keys){const t=Math.min(n,S.res[kk]);if(t>0){S.res[kk]-=t;n-=t;taken[kk]=(taken[kk]||0)+t;}if(n<=0)break;}
+    }else{S.res[k]-=n;taken[k]=(taken[k]||0)+n;}}
+  return taken;}
+function refund(t){if(!t)return;for(const k in t)S.res[k]+=t[k];}
+function gain(k,n){if(n<=0)return 0;if(k==='qi'){n=Math.min(n,qiCap()-S.res.qi);if(n<=0)return 0;}S.res[k]+=n;const key=k.startsWith('core_')?'cores':k;cur[key]=(cur[key]||0)+n;return n;}
+function addLog(msg,cls){if(quiet)return;const d=new Date();const t=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);S.log.push({t,msg,cls});if(S.log.length>150)S.log.shift();appendLog({t,msg,cls},true);}
+function appendLog(e,top){const el=$('#log');const d=document.createElement('div');d.innerHTML=`<span class="t">${e.t}</span><span class="${e.cls||''}">${e.msg}</span>`;if(top)el.prepend(d);else el.append(d);while(el.children.length>150)el.lastChild.remove();}
+function logOnce(k,msg,cls){if(S.seen[k])return;S.seen[k]=1;addLog(msg,cls);}
+
+/* ===================== MECHANICS ===================== */
+const ARCH={
+  wood:{main:'Staff',off:'Gourd',tag:'Balanced Power and bonus Qi per Meditate'},
+  fire:{main:'Gauntlets',off:'Seal',tag:'Peak Attack Power and Fight Speed, at the cost of Defense'},
+  earth:{main:'War Hammer',off:'Bell',tag:'Peak Defense and resistance to Realm Suppression'},
+  metal:{main:'Straight Sword',off:'Mirror',tag:'High Precision (Success Rate) and bonus Spirit Stone / Core drops'},
+  water:{main:'Rope-Dart',off:'Comb',tag:'Smooths variance: higher minimum Success Rate and steadier Fight Timer'}
+};
+function itemS(it){return .05*(1+.5*it.tier)*(1+.05*(S.gear[it.id]||0));}
+function passives(){const P={wood:0,fire:0,earth:0,metal:0,water:0};for(const sl of ['rhand','lhand']){const id=S.equip[sl];if(id&&EQ[id]&&S.gear[id]!==undefined)P[EQ[id].el]+=itemS(EQ[id]);}return P;}
+function resonance(){const a=S.equip.rhand,b=S.equip.lhand;if(a&&b&&EQ[a]&&EQ[b]&&S.gear[a]!==undefined&&S.gear[b]!==undefined&&EQ[a].el===EQ[b].el)return EQ[a].el;return null;}
+function resExtra(){const r=resonance();if(!r)return 0;let n=0;for(const sl of ['head','body','feet']){const id=S.equip[sl];if(id&&EQ[id]&&S.gear[id]!==undefined&&EQ[id].el===r)n++;}return n;}
+function newJit(){const P=passives();const v=.3*(1-Math.min(.9,P.water*4));return 1+(Math.random()*2-1)*v;}
+function passiveList(el,s){
+  const f=x=>(x*100).toFixed(1).replace(/\.0$/,'');
+  switch(el){
+    case 'wood':return ['+'+f(s)+'% Power (balanced)','+'+f(s*4)+'% Qi per Meditate'];
+    case 'fire':return ['+'+f(s*1.5)+'% Power (Attack)','+'+f(s*1.5)+'% Fight speed','-'+(s*60).toFixed(1)+' success pts (lower Defense)'];
+    case 'earth':return ['+'+f(s*.5)+'% Power','+'+(s*80).toFixed(1)+' success pts (Defense)','Resists '+f(Math.min(.9,s*4))+'% of Realm Suppression'];
+    case 'metal':return ['+'+(s*50).toFixed(1)+' success pts (Precision)','+'+f(s*2)+'% Spirit Stone / Core drops'];
+    case 'water':return ['Success floor '+Math.min(35,5+s*100).toFixed(0)+'%','Timer variance -'+f(Math.min(.9,s*4))+'%'];
+  }return [];
+}
+function passiveTip(e){
+  if(e.slot!=='rhand'&&e.slot!=='lhand')return '';
+  const a=ARCH[e.el];
+  return ln('<b>'+(e.slot==='rhand'?a.main:a.off)+'</b> passive (per piece, stacks):')+passiveList(e.el,itemS(e)).map(x=>ln('• '+x)).join('')+ln('Main + Off Hand of the same element: <b>Weapon Resonance</b>. Grants +5% counter effectiveness per extra matching armor piece (Head, Body, Feet). Now: <b>'+resExtra()+'/3</b> matching armor'+(resonance()?', counter bonus <b>+'+Math.round((.25+.05*resExtra())*100)+'%</b>':'')+'.');
+}
+function passiveBrief(e,s){return passiveList(e,s).join(', ');}
+function playerPower(){
+  const base=10*Math.pow(1.32,S.step)*(1+bonus('attack')+bonus('defense')+rel('defense')+rel('attack'));
+  let gear=0;for(const sl of SLOTK){const id=S.equip[sl];if(id&&S.gear[id]!==undefined)gear+=EQ[id].p*(1+.12*S.gear[id]);}
+  const P=passives();return (base+gear)*(1+buffVal('power')+P.wood+P.fire*1.5+P.earth*.5);
+}
+function myElements(){const s=new Set();for(const sl of SLOTK){const id=S.equip[sl];if(id&&S.gear[id]!==undefined)s.add(EQ[id].el);}const b=S.buffs.elem;if(b&&b.rem>0)s.add(b.el);return s;}
+function fightStats(m){
+  const P=passives(),rs=resonance();
+  const power=playerPower();const ratio=power/m.power;
+  const counter=[...myElements()].some(e=>EL[e].counters===m.el);
+  const cb=.25+.05*resExtra();
+  const rp=Math.pow(ratio,1.5);
+  let success=rp/(rp+1)*100+bonus('success')*100+P.metal*50+P.earth*80-P.fire*60;
+  const supp=(ratio<1?(1-ratio)*15:0)*(1-Math.min(.9,P.earth*4));
+  success-=supp;
+  if(counter)success*=1+cb;
+  const floor=P.water>0?Math.min(35,5+P.water*100):1;
+  success=clamp(success,floor,99);
+  const sp=1+bonus('fightSpeed')+buffVal('speed')+lb('gate')+P.fire*1.5+(counter?cb:0)+rel('fightSpeed');
+  const time=clamp(15/Math.max(.5,ratio)/sp,1,15);
+  const varAmt=.3*(1-Math.min(.9,P.water*4));
+  return {power,ratio,success,time,counter,cb,res:rs,supp,varAmt,floor};
+}
+function speedMult(k){
+  let m=1+buffVal('speed');
+  if(k==='gather')m+=bonus('gatherSpeed');
+  else if(k==='build')m+=bonus('buildSpeed');
+  else if(k==='cook')m+=bonus('craftSpeed')+lb('house')+rel('craft');
+  else if(k==='forge')m+=bonus('craftSpeed')+bonus('forgeSpeed')+lb('workshop')+rel('craft');
+  else if(k==='brew')m+=bonus('craftSpeed')+lb('grotto')+rel('craft');
+  else if(k==='tend')m+=bonus('tendSpeed');
+  return m;
+}
+function buildCost(a){
+  const L=lvl(a),f=Math.pow(1.7,L),b=AREAS[a].base;
+  const c={wood:Math.ceil(b.wood*f),stone:Math.ceil(b.stone*f)};
+  if(L>=3)c.ore=Math.ceil(10*Math.pow(1.6,L-2));
+  if(L>=5)c.stones=Math.ceil(20*Math.pow(1.6,L-4));
+  const rd=Math.min(.75,rel('buildCost'));if(rd>0)for(const k in c)c[k]=Math.max(1,Math.ceil(c[k]*(1-rd)));
+  return c;
+}
+function forgeCost(id){
+  const it=EQ[id],r=(S.gear[id]===undefined?-1:S.gear[id])+1,c={};
+  for(const k in it.cost){if(k.startsWith('core_')){if(r===0)c[k]=it.cost[k];}else c[k]=Math.ceil(it.cost[k]*Math.pow(1.35,r));}
+  if(r>=1)c.stones=3*r;
+  return discount(c);
+}
+function recipeCost(r){return discount(r.cost);}
+function taskCost(b){
+  switch(b.task){
+    case 'build':return buildCost(b.target);
+    case 'cook':return recipeCost(FD[S.cfg.house]);
+    case 'brew':return recipeCost(PL[S.cfg.grotto]);
+    case 'forge':return forgeCost(S.cfg.workshop);
+  }return null;
+}
+function check(b){
+  const T=TASKS[b.task];
+  if(T.area&&lvl(T.area)<1)return {ok:false,reason:areaName(T.area)+' not built'};
+  switch(b.task){
+    case 'study':{const s=SK[S.cfg.library];if(s.libLv&&lvl('library')<s.libLv)return {ok:false,reason:'Library Lv '+s.libLv};break;}
+    case 'build':if(lvl(b.target)>=MAXLV)return {ok:false,reason:'Max level'};break;
+    case 'tend':{const h=HB[S.cfg.garden];if(lvl('garden')<h.lv)return {ok:false,reason:'Garden Lv '+h.lv};break;}
+    case 'fight':{const m=MON[S.cfg.gate];if(lvl('gate')<m.gate)return {ok:false,reason:'Gate Lv '+m.gate};break;}
+    case 'cook':{const r=FD[S.cfg.house];if(lvl('house')<r.lv)return {ok:false,reason:'House Lv '+r.lv};break;}
+    case 'brew':{const r=PL[S.cfg.grotto];if(lvl('grotto')<r.lv)return {ok:false,reason:'Grotto Lv '+r.lv};break;}
+    case 'forge':{const it=EQ[S.cfg.workshop];if(lvl('workshop')<it.lv)return {ok:false,reason:'Workshop Lv '+it.lv};if(S.gear[it.id]>=MAXREFINE)return {ok:false,reason:'Fully refined'};break;}
+  }
+  return {ok:true};
+}
+function duration(b){
+  const k=b.task;let d=TASKS[k].base;
+  if(k==='fight')return clamp(fightStats(MON[S.cfg.gate]).time*(b.jit||1),1,15);
+  if(k==='build')d=15*Math.pow(1.18,lvl(b.target));
+  else if(k==='cook')d=FD[S.cfg.house].t;
+  else if(k==='brew')d=PL[S.cfg.grotto].t;
+  else if(k==='tend')d=HB[S.cfg.garden].t;
+  else if(k==='forge')d=15+3*EQ[S.cfg.workshop].tier;
+  return Math.max(.5,d/speedMult(k));
+}
+function qiGain(){return 4*Math.pow(1.8,S.step)*(1+bonus('qi')+buffVal('qi')+lb('meditation')+rel('qi')+passives().wood*4);}
+function expGain(area){return 6*(1+bonus('exp')+buffVal('exp')+lb(area)+rel('exp'));}
+function gatherAmt(){return 3*(1+bonus('gatherYield')+lb('path')+rel('gatherYield'));}
+function addSkillExp(id,n){
+  if(SK[id].libLv&&lvl('library')<SK[id].libLv)return;
+  const s=S.skills[id],mx=skillMax(id);if(s.lv>=mx)return;
+  s.exp+=n;
+  while(s.lv<mx&&s.exp>=skillNeed(id)){s.exp-=skillNeed(id);s.lv++;addLog(`Your <b>${SK[id].name}</b> reaches level ${s.lv}.`,'gold');D.grid=true;if(id==='voidSplit'){ensureBoxes();addLog('Your mind divides. A new Task Box awakens in the Meditation Area ('+nBoxes()+'/'+MAXBOXES+').','jade');}}
+  if(s.lv>=mx)s.exp=0;
+}
+function ensureBoxes(){const n=nBoxes();while(S.boxes.length<n)S.boxes.push(newBox());D.grid=true;}
+function complete(b){
+  switch(b.task){
+    case 'meditate':gain('qi',qiGain());break;
+    case 'study':addSkillExp(S.cfg.library,expGain('library'));break;
+    case 'practice':addSkillExp(S.cfg.dojo,expGain('dojo'));break;
+    case 'gather':{const e=S.cfg.path;gain(EL[e].res,rr(gatherAmt()));logOnce('g_'+e,`You return from the ${EL[e].area} with an armful of ${RESN[EL[e].res].toLowerCase()}.`);break;}
+    case 'cook':{const r=FD[S.cfg.house];S.buffs[r.buff]={rem:r.dur,val:r.val};addLog(r.kind==='drink'?`You drain a cup of <b>${r.name}</b>. ${r.flavor}`:`You finish a plate of <b>${r.name}</b>. ${r.flavor}`,'jade');break;}
+    case 'build':{const a=b.target;S.areas[a]++;D.grid=true;if(S.areas[a]===1)addLog(AREAS[a].unlock,'gold');else addLog(`The <b>${areaName(a)}</b> is raised to level ${S.areas[a]}.`,'gold');break;}
+    case 'fight':fightDone(MON[S.cfg.gate]);break;
+    case 'tend':{const h=HB[S.cfg.garden];gain('herbs',rr(h.y*(1+lb('garden')+rel('herb'))));logOnce('h_'+h.id,`Your first <b>${h.name}</b> is ready for harvest. ${h.flavor}`,'jade');break;}
+    case 'forge':{const id=S.cfg.workshop,it=EQ[id];const first=S.gear[id]===undefined;S.gear[id]=first?0:S.gear[id]+1;RC=null;if(first)addLog('The <b>'+it.name+'</b> is enshrined in the Armory (+'+pf(armVal(it))+'% '+STATN[ARM[it.slot][it.el]]+').','jade');
+      if(!S.equip[it.slot])S.equip[it.slot]=id;
+      addLog(first?`You forge a <b>${it.name}</b>. ${EL[it.el].cn} qi hums in the metal.`:`The <b>${it.name}</b> is refined to +${S.gear[id]}.`,'gold');
+      if(M)refreshModal();break;}
+    case 'brew':{const r=PL[S.cfg.grotto];
+      if(r.kind==='bt'){S.res['bt'+r.bt]++;cur.pills=(cur.pills||0)+1;addLog('A <b>'+r.name+'</b> condenses in the cauldron. '+r.flavor,'gold');}
+      else{S.buffs[r.buff]=r.el?{rem:r.dur,val:1,el:r.el}:{rem:r.dur,val:r.val};addLog(`You swallow a <b>${r.name}</b>. ${r.flavor}`,'jade');}
+      break;}
+  }
+}
+function fightDone(m){if(m.trial)m=BOSSES[Math.floor(Math.random()*5)*NT+m.tier];
+  const st=fightStats(m);const a=fightAgg[m.name]||(fightAgg[m.name]={w:0,l:0,s:0,c:0});
+  if(Math.random()*100<st.success){
+    a.w++;
+    const P=passives();const loot=1+bonus('loot')+rel('loot')+P.metal*2;
+    
+    
+    const st2=gain('stones',rr(m.stones*loot));a.s+=st2;
+    if(Math.random()<m.core*loot*(1+rel('core')))a.c+=gain('core_'+m.el+'_'+m.tier,1);
+    if(m.boss)tryBossRelic(m);
+  }else a.l++;
+}
+function equipBest(el){
+  const got=[],miss=[];
+  for(const sl of SLOTK){
+    let best=null,bp=-1;
+    for(const e of EQUIP){if(e.slot!==sl||e.el!==el||S.gear[e.id]===undefined)continue;const p=e.p*(1+.12*S.gear[e.id]);if(p>bp){bp=p;best=e.id;}}
+    if(best){S.equip[sl]=best;got.push(sl);}else miss.push(SLT[sl].name);
+  }
+  if(!got.length)addLog('You have no <b>'+EL[el].n+'</b> gear to equip. Forge some in the Workshop.','crim');
+  else addLog('You don your best <b>'+EL[el].n+'</b> set ('+got.length+'/5 slots)'+(miss.length?'. Nothing forged yet for: '+miss.join(', ')+' (left as is).':'.'),'jade');
+}
+function flushFights(){
+  for(const n in fightAgg){const a=fightAgg[n];let s='';
+    if(a.w)s+=`Victory over <b>${n}</b> \u00d7${a.w} (+${a.s} spirit stones${a.c?', +'+a.c+' core'+(a.c>1?'s':''):''}).`;
+    if(a.l)s+=(s?' ':'')+`You were forced to retreat from <b>${n}</b> \u00d7${a.l}.`;
+    if(s)addLog(s,a.w?'':'crim');}
+  fightAgg={};
+}
+function doBreakthrough(){
+  if(S.step>=MAXSTEP)return;
+  const need=qiNeed(S.step),pill=true,bk='bt'+btIdx(),pn=btN();
+  if(S.res.qi<need||(pill&&!(S.res[bk]>=pn)))return;
+  S.res.qi-=need;if(pill)S.res[bk]-=pn;
+  const nb0=nBoxes();S.step++;ensureBoxes();
+  const major=(S.step-1)%4===0;
+  if(major)addLog(`Heaven shakes. You break through into <b>${REALMS[Math.floor((S.step-1)/4)]}</b>!`,'gold');
+  else addLog(`Your cultivation deepens to the <b>${STAGES[(S.step-1)%4]}</b> stage of ${REALMS[Math.floor((S.step-1)/4)]}.`,'gold');
+  if(S.step===MAXSTEP)addLog('You stand at the pinnacle of Soul Transformation. Beyond lies only the Dao itself.','gold');
+  if(nBoxes()>nb0)addLog('Your realm deepens. Another Task Box awakens in the Meditation Area.','jade');
+  updateLeft();
+}
+function withCfg(b,fn){const real=S.cfg;S.cfg=b.cfg;try{return fn();}finally{S.cfg=real;}}
+function tickBox(b,dt){return withCfg(b,()=>tickBoxIn(b,dt));}
+function tickBoxIn(b,dt){
+  if(b.task==='idle'||b.paused){b.stat='';return;}
+  const chk=check(b);
+  if(!chk.ok){b.stat=chk.reason;return;}
+  if(!b.paid){const c=taskCost(b);if(c){if(!canAfford(c)){b.stat='Lacking materials';return;}b.paid=pay(c);}else b.paid={};}
+  b.stat='';
+  b.dur=duration(b);b.prog+=dt/b.dur;
+  if(b.prog>=1){b.prog=0;b.paid=null;complete(b);b.jit=newJit();}
+}
+function tick(dt){
+  boxList().forEach(b=>tickBox(b,dt));
+  for(const k in S.buffs){const b=S.buffs[k];if(b.rem>0){b.rem-=dt;if(b.rem<=0)addLog('The effect of <b>'+(k==='elem'?EL[b.el].n+' Ward':BUFFN[k])+'</b> fades.','');}}
+  secAcc+=dt;if(secAcc>=1){secAcc-=1;hist.shift();hist.push(cur);cur={};}
+  aggT+=dt;if(aggT>=6){aggT=0;flushFights();}
+}
+function setBoxTask(i,task,target){
+  const b=S.boxes[i];if(!b)return;
+  refund(b.paid);b.paid=null;b.prog=0;b.jit=1;b.paused=false;b.stat='';b.task=task;if(target)b.target=target;D.grid=true;
+}
+function rate(k){let t=0;for(const h of hist)t+=h[k]||0;return t/hist.length;}
+
+/* ===================== TOOLTIPS ===================== */
+function fxText(fx,lv){return Object.entries(fx).map(([k,v])=>`+${(v*100).toFixed(v*100%1?1:0)}% ${FXN[k]} per level${lv!==undefined?` (now +${(v*lv*100).toFixed(1).replace(/\.0$/,'')}%)`:''}`).join('<br>');}
+function H(title,sub,body){return `<h5>${title}</h5>${sub?`<div class="ts">${sub}</div>`:''}${body||''}`;}
+const ln=s=>`<div class="ln">${s}</div>`;const fl=s=>`<div class="fl">${s}</div>`;
+function taskOut(b){
+  switch(b.task){
+    case 'meditate':return `+${qiGain().toFixed(1)} Qi`;
+    case 'study':return `+${expGain('library').toFixed(1)} EXP to ${SK[S.cfg.library].name}`;
+    case 'practice':return `+${expGain('dojo').toFixed(1)} EXP to ${SK[S.cfg.dojo].name}`;
+    case 'gather':return `~${gatherAmt().toFixed(1)} ${RESN[EL[S.cfg.path].res]} from ${EL[S.cfg.path].area}`;
+    case 'cook':return FD[S.cfg.house].name+': '+FD[S.cfg.house].desc;
+    case 'build':return `${areaName(b.target)} Lv ${lvl(b.target)} \u2192 ${lvl(b.target)+1}`;
+    case 'fight':{const m=MON[S.cfg.gate],f=fightStats(m);return `${m.name}: ${f.success.toFixed(0)}% success, ${f.time.toFixed(1)}s`;}
+    case 'tend':return `~${(HB[S.cfg.garden].y*(1+lb('garden')+rel('herb'))).toFixed(1)} Herbs (${HB[S.cfg.garden].name})`;
+    case 'forge':return EQ[S.cfg.workshop].name+' (next +'+((S.gear[S.cfg.workshop]===undefined?-1:S.gear[S.cfg.workshop])+1)+')';
+    case 'brew':return PL[S.cfg.grotto].name;
+  }return '';
+}
+function tip(key){const m=/^box:(\d+)$/.exec(key);if(m&&S.boxes[+m[1]])return withCfg(S.boxes[+m[1]],()=>tip0(key));return tip0(key);}
+function tip0(key){
+  const i=key.indexOf(':'),t=key.slice(0,i),id=key.slice(i+1);
+  switch(t){
+    case 'area':{const A=AREAS[id];let b=ln('Level <b>'+lvl(id)+'/'+MAXLV+'</b>')+ln('Task: '+A.task)+ln(A.fx);
+      if(lvl(id)<MAXLV)b+=ln('Next level: '+costNames(buildCost(id),true));
+      if(lvl(id)<1)b+=ln('<span class="lack">Locked \u2014 use the Build task.</span>');
+      return H(A.name+' '+A.cn,'Main Area',fl(A.flavor)+b);}
+    case 'box':{const b=S.boxes[+id];if(!b)return '';const T=TASKS[b.task];if(b.task==='idle')return H('+ Assign Task','Task Box '+(+id+1),fl(T.desc)+ln('<i>Click to choose a task.</i>'));
+      const c=taskCost(b),chk=check(b),lab=boxLabelIn(b),tg=lab.length>T.name.length+2?lab.slice(T.name.length+2):'';
+      let s=fl(T.desc)+ln('Task: <b>'+T.name+'</b>')+(tg?ln('Target: <b>'+tg+'</b>'):'');
+      s+=ln('Output rate: <b>'+(boxRate(b,true)||'—')+'</b>');
+      if(chk.ok){const d=duration(b);s+=ln('Time left: <b>'+((1-b.prog)*(b.dur||d)).toFixed(1)+'s</b> of '+d.toFixed(1)+'s');}
+      if(b.paused)s+=ln('<span class="lack">Paused</span>');
+      if(!chk.ok)s+=ln('<span class="lack">Stalled: '+chk.reason+'</span>');else if(b.stat)s+=ln('<span class="lack">Stalled: '+b.stat+'</span>');
+      s+=ln('Output: '+taskOut(b));
+      if(c)s+=ln('Cost per cycle: '+costNames(c,true));
+      return H(lab,'Task Box '+(+id+1),s+ln('<i>Click to change task.</i>'));}
+    case 'task':{const T=TASKS[id];return H(T.name,T.area?areaName(T.area):'Any area',fl(T.desc)+(T.area&&lvl(T.area)<1?ln('<span class="lack">Requires a built '+areaName(T.area)+'.</span>'):''));}
+    case 'skill':{const s=SK[id],st=S.skills[id];
+      let b=fl(s.desc);if(id==='voidSplit')b+=ln('+1 Task Box per level (Max Level 5): <b>'+voidBoxes()+'/5</b> unlocked (now Lv '+st.lv+')')+(st.lv<s.max?ln('Next box at Lv '+(st.lv+1)):ln('All Void Splitting boxes unlocked.'))+ln('Requires Library Lv '+s.libLv+' to study.')+ln('Realm boxes: <b>'+realmBoxes()+'/9</b> \u00b7 Total Task Boxes: <b>'+nBoxes()+'/'+MAXBOXES+'</b>');else b+=ln(fxText(s.fx,st.lv));
+      b+=ln('Level <b>'+st.lv+'</b> \u00b7 EXP '+Math.floor(st.exp)+'/'+skillNeed(id));
+      return H(s.name,s.type==='mental'?'Mental Skill':'Physical Skill',b);}
+    case 'mon':{const m=MON[id],f=fightStats(m);if(m.trial)return trialTip(m,f);
+      return H(m.name,EL[m.el].n+' monster '+EL[m.el].cn,ln('Monster Power: <b>'+fmt(m.power)+'</b>')+ln('Your Power: <b>'+fmt(f.power)+'</b>')+ln('Success: <b>'+f.success.toFixed(1)+'%</b>')+ln('Timer: <b>'+f.time.toFixed(1)+'s</b>'+(f.varAmt>0?' (±'+(f.varAmt*100).toFixed(0)+'%)':' (steady)'))+(f.supp>0.5?ln('<span class="lack">Realm Suppression: -'+f.supp.toFixed(1)+' success pts</span>'):'')+
+        (f.counter?ln('<span style="color:var(--jade)">Elemental counter: +'+(f.cb*100).toFixed(1)+'% speed & success'+(f.res?' (Resonance)':'')+'</span>'):ln('Countered by '+EL[Object.keys(EL).find(e=>EL[e].counters===m.el)].n+' gear or pills.'))+
+        ln('Rewards: ~'+m.stones+' Spirit Stones, '+(m.core*100).toFixed(0)+'% '+EL[m.el].n+' Core T'+(m.tier+1))+ln('Requires Gate Lv '+m.gate));}
+    case 'herb':{const h=HB[id];return H(h.name,EL[h.el].n+' herb',fl(h.flavor)+ln('Yield: '+h.y+' herbs per '+h.t+'s')+ln('Requires Garden Lv '+h.lv));}
+    case 'food':{const r=FD[id];return H(r.name,(r.kind==='drink'?'Drink':'Dish')+' · Tier '+(r.tier+1),fl(r.flavor)+ln(r.desc)+ln('Cost: '+costNames(discount(r.cost),true))+ln('Requires House Lv '+r.lv));}
+    case 'pill':{const r=PL[id];return H(r.name,({qi:'Qi Incense',cb:'Combat Elixir',ward:'Ward Pill',bt:'Breakthrough Pill'})[r.kind]+(r.tier!==undefined?' · Tier '+(r.tier+1):''),fl(r.flavor)+ln(r.desc)+ln('Cost: '+costNames(recipeCost(r),true))+ln('Requires Grotto Lv '+r.lv));}
+    case 'equip':{const e=EQ[id],rf=S.gear[id];return H(e.name,SLT[e.slot].name+' \u00b7 '+EL[e.el].n,ln('Base Power: <b>'+e.p+'</b>')+(rf!==undefined?ln('Refine: +'+rf+' (Power '+(e.p*(1+.12*rf)).toFixed(1)+')'):'')+ln('Counters '+EL[EL[e.el].counters].n+' monsters.')+passiveTip(e)+ln('Next forge: '+costNames(forgeCost(id),true))+ln('Requires Workshop Lv '+e.lv));}
+    case 'out':{const e=EL[id];return H(e.area+' '+e.cn,e.n+' element',ln('Yields: <b>'+RESN[e.res]+'</b>')+ln(e.n+' counters '+EL[e.counters].n+'.'));}
+    case 'res':{let b=fl(RESDESC[id])+ln('Rate: <b>'+(rate(id==='cores'?'cores':id)).toFixed(2)+'/s</b>');
+      if(id==='cores')b+=ELK.map(e=>ln(EL[e].n+': '+Array.from({length:NT},(_,g)=>g).map(g=>'T'+(g+1)+' <b>'+S.res['core_'+e+'_'+g]+'</b>').join(' '))).join('');
+      if(id==='pills')b+=BTN.map((n,i)=>ln(n+': <b>'+(S.res['bt'+i]||0)+'</b>')).join('');
+      if(id==='qi')b+=ln('Storage cap: '+fmt(qiCap()));
+      return H(RESN[id],'',b);}
+    case 'bt':{if(S.step>=MAXSTEP)return H('Pinnacle','',fl('There is nowhere left to climb.'));
+      let b=ln('Qi needed: '+(S.res.qi<qiNeed(S.step)?'<span class="lack">':'<span>')+fmt(qiNeed(S.step))+'</span>');
+      {const bp=PL['btp'+btIdx()];b+=ln('Also consumes <b>'+btN()+' × '+bp.name+'</b>'+(S.res['bt'+btIdx()]<btN()?' <span class="lack">(have '+(S.res['bt'+btIdx()]||0)+')</span>':''))+ln('Brew it in the Grotto (Lv '+bp.lv+'): '+costNames(recipeCost(bp),false));}
+      
+      return H('Breakthrough',realmName(S.step)+' \u2192 '+realmName(S.step+1),b);}
+    case 'realm':return H('Cultivation Realm',realmName(S.step),fl('Mortal (Tier 0) → '+REALMS.join(' → ')+'.')+ln('Realm Tier: <b>'+(S.step?Math.floor((S.step-1)/4)+1:0)+'</b>. Each realm has Early, Middle, Late and Peak stages.')+ln('Power: <b>'+fmt(playerPower())+'</b>'));
+    case 'arm':{const e=EQ[id],g=S.gear[id],k=ARM[e.slot][e.el],base=ARM_BASE*(e.tier+1);
+      return H(e.name,'Armory · '+SLT[e.slot].name+' · '+EL[e.el].n+' · Tier '+(e.tier+1),ln('Passive: <b>+'+pf(base)+'% '+STATN[k]+'</b> at +0')+(g!==undefined?ln('Crafted · Refine +'+g+': <b>+'+pf(armVal(e))+'%</b> (always active)')+(g<MAXREFINE?ln('Next refine: +'+pf(base*(1+ARM_REFINE*(g+1)))+'%'):ln('Fully refined.')):ln('<span class="lack">Not forged yet.</span> Forge it in the Workshop (Lv '+e.lv+') to enshrine it.'))+ln('Each refine level adds +25% of the base bonus.'));}
+    case 'brelic':{const r=BR[id],bm=BOSS[r.boss],own=S.brelics[id];
+      return H(r.name,'Boss Relic · Tier '+(r.tier+1)+' · '+EL[r.el].n+' '+EL[r.el].cn+' · '+r.type,fl(r.flavor)+ln('<b>+'+pf(r.val)+'%</b> '+STATN[r.stat])+ln(own?'<span style="color:var(--jade)">Collected. Always active.</span>':'Not yet found.')+ln('Drops from <b>'+bm.name+'</b> in Boss Trials T'+(r.tier+1)+': '+pf(BOSS_RELIC_DROP)+'% per victory.')+ln('Not equippable.'));}
+    case 'bres':{const t=+id,rs=BRELICS.filter(r=>r.tier===t),c=rs.filter(r=>S.brelics[r.id]).length;
+      return H('Tier '+(t+1)+' Resonance',c+'/5 relics',rs.map(r=>ln((S.brelics[r.id]?'✓ ':'○ ')+r.name+' — +'+pf(r.val)+'% '+STATN[r.stat])).join('')+ln('All five: <b>+'+pf(.02*(t+1))+'% All Stats</b>'+(c===5?' <span style="color:var(--jade)">(active)</span>':''))+ln('Total resonance now: <b>+'+pf(tierRes())+'%</b>'));}
+    case 'eff':{return H('Active Effect','',ln(id));}
+  }
+  return '';
+}
+const tipEl=$('#tip');let tipKey=null;
+function showTip(e){
+  tipEl.innerHTML=tip(tipKey);tipEl.style.display='block';
+  const w=tipEl.offsetWidth,h=tipEl.offsetHeight;
+  let x=e.clientX+16,y=e.clientY+16;
+  if(x+w>innerWidth-6)x=e.clientX-w-12;if(y+h>innerHeight-6)y=innerHeight-h-6;if(x<4)x=4;if(y<4)y=4;
+  tipEl.style.left=x+'px';tipEl.style.top=y+'px';
+}
+document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(t){tipKey=t.dataset.tip;showTip(e);}else{tipKey=null;tipEl.style.display='none';}});
+document.addEventListener('mousemove',e=>{if(tipKey)showTip(e);});
+document.addEventListener('mouseleave',()=>{tipKey=null;tipEl.style.display='none';});
+
+/* ===================== RENDER ===================== */
+const INV=[['Essence',['qi','stones']],['Materials',['wood','ore','stone','leather']],['Provisions',['fish','herbs']],['Spoils',['cores','pills']]];
+function buildInv(){
+  let h='';INV.forEach(([c,ks])=>{h+=`<div class="cat">${c}</div>`;ks.forEach(k=>{h+=`<div class="res" data-tip="res:${k}"><span>${RESN[k]}</span><b id="rv-${k}">0</b><em id="rr-${k}"></em></div>`;});});
+  $('#inv').innerHTML=h;
+}
+function buildSkills(){
+  let h='';
+  [['mental','Mental — Library'],['physical','Physical — Dojo']].forEach(([ty,title])=>{
+    h+=`<div class="cat">${title}</div>`;
+    SKILLS.filter(s=>s.type===ty).forEach(s=>{
+      h+=`<div class="sk" data-tip="skill:${s.id}"><div class="skt"><span id="skn-${s.id}">${s.name}</span><b class="mono" id="skl-${s.id}">Lv 0</b></div><div class="mb"><i id="skb-${s.id}"></i></div></div>`;
+    });
+  });
+  $('#skills').innerHTML=h;
+}
+function buildEquip(){
+  let h='';
+  SLOTS.forEach(x=>{h+=`<div class="eqrow" id="eqr-${x.id}"><div class="eqs">${x.name}</div><div class="eqn" id="eqn-${x.id}">Empty</div><div class="small" id="eqd-${x.id}"></div></div>`;});
+  h+='<div class="small" id="eqsum" style="margin-top:8px"></div><div class="small" style="font-style:italic">Forge and equip gear in the Workshop.</div>';
+  $('#equipv').innerHTML=h;
+}
+function updateEquip(){
+  let tot=0;
+  SLOTS.forEach(x=>{
+    const id=S.equip[x.id],row=$('#eqr-'+x.id),n=$('#eqn-'+x.id),d=$('#eqd-'+x.id);
+    if(id&&EQ[id]&&S.gear[id]!==undefined){
+      const it=EQ[id],pw=it.p*(1+.12*S.gear[id]);tot+=pw;
+      n.textContent=it.name+' +'+S.gear[id];n.style.color='';
+      d.textContent='T'+(it.tier+1)+' \u00b7 '+EL[it.el].n+' '+EL[it.el].cn+' \u00b7 Power '+pw.toFixed(1);
+      row.dataset.tip='equip:'+id;
+    }else{n.textContent='Empty';n.style.color='var(--mut)';d.textContent='';delete row.dataset.tip;}
+  });
+  const els=[...myElements()];
+  const P=passives(),rs=resonance();
+  const wpNote=e=>{const ws=['rhand','lhand'].map(sl=>S.equip[sl]).filter(id=>id&&EQ[id]&&S.gear[id]!==undefined&&EQ[id].el===e).map(id=>({t:'Tier '+(EQ[id].tier+1)+(S.gear[id]>0?' +'+S.gear[id]:''),p:(itemS(EQ[id])*100).toFixed(1).replace(/\.0$/,'')+'%'}));return ws.length>1?' (' +ws.map(w=>w.t).join(' + ')+' stacking '+ws.map(w=>w.p).join(' + ')+')':ws.length?' ('+ws[0].t+', '+ws[0].p+')':'';};
+  const ps=ELK.filter(e=>P[e]>0).map(e=>'<br><span style="color:var(--c-'+e+')">Weapon Passive ('+EL[e].n+'): '+passiveBrief(e,P[e])+wpNote(e)+'</span>').join('');
+  $('#eqsum').innerHTML='Gear power: <b class="mono">'+tot.toFixed(1)+'</b><br>Affinity: '+(els.length?els.map(e=>EL[e].n).join(', ')+' — counters '+els.map(e=>EL[EL[e].counters].n).join(', ')+' monsters':'none')+ps+(rs?'<br><span style="color:var(--c-'+rs+')"><b>Weapon Resonance:</b> '+EL[rs].n+' · Matching armor <b>'+resExtra()+'/3</b> (+5% counter per piece) · Counter bonus <b>+'+Math.round((.25+.05*resExtra())*100)+'%</b></span>':'<br>Resonance: match Main Hand and Off Hand elements, then add matching Head/Body/Feet (+5% counter each).');
+}
+let relicHtml='';
+function updateRelics(){
+  const h=bossRelicHtml();if(h===relicHtml)return;relicHtml=h;$('#relics').innerHTML=h;
+}
+function updateSkills(){
+  SKILLS.forEach(s=>{
+    const st=S.skills[s.id],mx=skillMax(s.id);
+    const active=boxList().some(b=>(s.type==='mental'?(b.task==='study'&&b.cfg.library):(b.task==='practice'&&b.cfg.dojo))===s.id);
+    $('#skn-'+s.id).textContent=(active?'▸ ':'')+s.name;
+    $('#skl-'+s.id).textContent=s.max?`Lv ${st.lv}/${mx} \u00b7 ${voidBoxes()}/5 boxes`:`Lv ${st.lv}`;
+    $('#skb-'+s.id).style.width=(st.lv>=mx?100:clamp(st.exp/skillNeed(s.id),0,1)*100)+'%';
+  });
+}
+function areaSub(a){const act=boxList().filter(b=>TASKS[b.task].area===a);if(act.length>1)return [...new Set(act.map(b=>withCfg(b,()=>areaSub1(a))))].join('<br>');if(act.length===1)return withCfg(act[0],()=>areaSub1(a));return areaSub1(a);}
+function areaSub1(a){
+  switch(a){
+    case 'library':return 'Studying: <b>'+SK[S.cfg.library].name+'</b>';
+    case 'dojo':return 'Practicing: <b>'+SK[S.cfg.dojo].name+'</b>';
+    case 'path':return 'Gathering: <b>'+EL[S.cfg.path].area+'</b>';
+    case 'gate':return 'Fighting: <b>'+MON[S.cfg.gate].name+'</b>';
+    case 'garden':return 'Tending: <b>'+HB[S.cfg.garden].name+'</b>';
+    case 'house':return 'Cooking: <b>'+FD[S.cfg.house].name+'</b>';
+    case 'workshop':return 'Forging: <b>'+EQ[S.cfg.workshop].name+'</b>';
+    case 'grotto':return 'Brewing: <b>'+PL[S.cfg.grotto].name+'</b>';
+  }return '';
+}
+function renderGrid(){
+  let h='';
+  GRID_ORDER.forEach(a=>{
+    const A=AREAS[a],L=lvl(a);
+    const act=boxList().filter(b=>TASKS[b.task].area===a).length;
+    h+=`<div class="area${L<1?' locked':''}" data-action="area" data-area="${a}" data-tip="area:${a}">
+      <div class="ah"><h3>${A.name}</h3><span class="cn">${A.cn}</span><span class="lv">Lv ${L}</span></div>`;
+    if(a==='meditation'){
+      h+=`<div class="asub">${A.flavor}</div><div class="tboxes">`;
+      boxList().forEach((b,i)=>{h+=`<div class="tbox" data-action="box" data-i="${i}" data-tip="box:${i}"><div class="fill" id="bf-${i}"></div><b class="tk" id="bl-${i}"></b><span class="tg" id="bg-${i}"></span><span class="tr" id="bt-${i}"></span><button class="tbx pb" id="bp-${i}" data-action="pause" data-i="${i}" title="Pause / Resume">||</button><button class="tbx cl" data-action="clear" data-i="${i}" title="Clear">&times;</button></div>`;});h+=boxHint();
+      h+='</div>';
+    }else{
+      h+=`<div class="asub">${L<1?'Locked \u2014 Build to unlock.':A.flavor}</div>`;
+      if(L>=1)h+=`<div class="acur">${areaSub(a)}</div>`;
+      else h+=`<div class="acur" style="color:var(--mut)">Task: ${A.task}</div>`;
+      if(act)h+=`<div class="act">\u25cf ${act} active</div>`;
+    }
+    h+='</div>';
+  });
+  $('#grid').innerHTML=h;
+  updateBoxes();
+}
+function boxHint(){
+  const n=nBoxes(),v=voidBoxes(),r=realmBoxes(),nx=[];
+  if(v<5)nx.push('Void Splitting Lv '+(v+1));if(r<9)nx.push(REALMS[r]+' (Early)');
+  return `<div class="small">Task Boxes ${n}/${MAXBOXES} · Void Splitting ${v}/5 · Realm ${r}/9${nx.length?' · next: '+nx.join(' or '):''}</div>`;
+}
+function defBox(a){const i=boxList().findIndex(b=>TASKS[b.task].area===a);return i<0?0:i;}
+function boxLabel(b){return withCfg(b,()=>boxLabelIn(b));}
+function boxLabelIn(b){
+  const c=S.cfg;
+  switch(b.task){
+    case 'idle':return '+ Assign Task';
+    case 'meditate':return 'Meditate';
+    case 'study':return 'Study: '+SK[c.library].name;
+    case 'practice':return 'Practice: '+SK[c.dojo].name;
+    case 'gather':return 'Gather: '+EL[c.path].area;
+    case 'cook':{const r=FD[c.house];return 'Cook: T'+(r.tier+1)+' '+r.name;}
+    case 'build':return 'Build: '+areaName(b.target);
+    case 'fight':{const m=MON[c.gate];return 'Fight: '+(m.trial?m.name:'T'+(m.tier+1)+' '+m.name);}
+    case 'tend':return 'Tend: '+HB[c.garden].name;
+    case 'forge':return 'Forge: '+EQ[c.workshop].name;
+    case 'brew':{const r=PL[c.grotto];return 'Brew: '+(r.kind==='ward'?'':'T'+((r.kind==='bt'?r.bt:r.tier)+1)+' ')+r.name;}
+  }return TASKS[b.task].name;
+}
+function boxRate(b,force){
+  if(b.task==='idle'||(!force&&(b.paused||b.stat)))return '';
+  return withCfg(b,()=>{
+    if(!check(b).ok)return '';
+    const d=duration(b);let v=1;
+    switch(b.task){
+      case 'meditate':v=qiGain();break;
+      case 'study':v=expGain('library');break;
+      case 'practice':v=expGain('dojo');break;
+      case 'gather':v=gatherAmt();break;
+      case 'tend':v=HB[S.cfg.garden].y*(1+lb('garden')+rel('herb'));break;
+      case 'fight':{const m=MON[S.cfg.gate],st=fightStats(m),P=passives();v=m.stones*(1+bonus('loot')+rel('loot')+P.metal*2)*st.success/100;break;}
+    }
+    v/=d;
+    return '+'+(v>=10?v.toFixed(0):v>=1?v.toFixed(1):v.toFixed(2))+'/s';
+  });
+}
+function updateBoxes(){
+  S.boxes.forEach((b,i)=>{
+    const f=$('#bf-'+i);if(!f)return;
+    f.style.width=(b.task==='idle'?0:clamp(b.prog,0,1)*100)+'%';
+    const lab=boxLabel(b),i0=b.task==='idle',nm=TASKS[b.task].name,base=i0?'+':nm,tgt=i0?'':lab.slice(nm.length+2),le=$('#bl-'+i),ge=$('#bg-'+i);if(le.textContent!==base)le.textContent=base;if(ge.textContent!==tgt)ge.textContent=tgt;
+    const idle=b.task==='idle';
+    const bp=$('#bp-'+i);bp.textContent=b.paused?'\u25b6':'||';bp.disabled=idle;bp.parentElement.classList.toggle('paused',!!b.paused);bp.parentElement.classList.toggle('stalled',!idle&&!b.paused&&!!b.stat);
+    const tr=$('#bt-'+i);
+    if(idle){tr.textContent='';tr.className='tr';}else if(b.stat){tr.textContent='!';tr.className='tr bad';}else{tr.textContent=((1-b.prog)*(b.dur||1)).toFixed(1)+'s';tr.className='tr';}
+  });
+}
+function updateLeft(){
+  $('#realmName').textContent=realmName(S.step);
+  const need=S.step>=MAXSTEP?1:qiNeed(S.step);
+  $('#qiBar').style.width=(S.step>=MAXSTEP?100:clamp(S.res.qi/need,0,1)*100)+'%';
+  $('#qiText').textContent=S.step>=MAXSTEP?'Qi: '+fmt(S.res.qi)+' (pinnacle)':'Qi '+fmt(S.res.qi)+' / '+fmt(need);
+  const bt=$('#btBtn');
+  if(S.step>=MAXSTEP){bt.disabled=true;bt.textContent='Pinnacle Reached';}
+  else{bt.disabled=!(S.res.qi>=need&&S.res['bt'+btIdx()]>=btN());bt.textContent='Breakthrough ('+btN()+' × T'+(btIdx()+1)+' Pill'+(btN()>1?'s':'')+')';}
+  $('#powerLine').textContent='Power: '+fmt(playerPower());
+  for(const k of ['qi','stones','wood','ore','stone','leather','fish','herbs','cores','pills']){
+    $('#rv-'+k).textContent=fmt(getRes(k));
+    const r=rate(k);$('#rr-'+k).textContent=k==='pills'?'':'+'+r.toFixed(2)+'/s';
+  }
+  updateSkills();updateEquip();updateRelics();updateArmory();
+  let e='';
+  for(const k in S.buffs){const b=S.buffs[k];if(b.rem>0){const nm=k==='elem'?EL[b.el].n+' Ward':BUFFN[k];const d=k==='elem'?'Counters '+EL[EL[b.el].counters].n+' monsters':'+'+Math.round(b.val*100)+'%';e+=`<div class="eff" data-tip="eff:${d}"><span>${nm}</span><span class="mono">${Math.ceil(b.rem)}s</span></div>`;}}
+  $('#effects').innerHTML=e||'<div class="small">None.</div>';
+  $('#darkBtn1').textContent=$('#darkBtn2').textContent=S.dark?'Light Mode':'Dark Mode';
+}
+
+/* ===================== MODALS ===================== */
+function opt(o){
+  const d=Object.entries(o.data||{}).map(([k,v])=>`data-${k}="${v}"`).join(' ');
+  return `<div class="mopt${o.sel?' sel':''}${o.dis?' dis':''}" data-action="${o.act}" ${d}${o.tip?` data-tip="${o.tip}"`:''}><b>${o.title}</b><small>${o.sub||''}</small>${o.bar!==undefined?`<div class="mb"><i style="width:${clamp(o.bar,0,1)*100}%"></i></div>`:''}</div>`;
+}
+function buildSection(a){
+  const L=lvl(a);
+  let h=`<h4>Build</h4><div style="margin-bottom:6px">${areaName(a)} is level <b>${L}/${MAXLV}</b>.`;
+  if(L<MAXLV)h+=` Next level costs: ${costNames(buildCost(a),true)}.`;
+  h+='</div>';
+  if(L<MAXLV){h+='<div style="display:flex;gap:6px;flex-wrap:wrap">';
+    boxList().forEach((b,i)=>{const on=b.task==='build'&&b.target===a;h+=`<button class="btn" data-action="boxbuild" data-i="${i}" data-area="${a}">${on?'\u2713 ':''}Task Box ${i+1}: Build here</button>`;});
+    h+='</div>';}
+  return h;
+}
+function boxSubs(b,k){
+  const c=b.cfg,T=TASKS[k];
+  const o=(title,sub,dis,sel,tipk,key,val,bar)=>opt({title:title,sub:sub,sel:sel,dis:dis,act:'pick',data:{task:k,key:key,val:val},tip:tipk,bar:bar});
+  const cur=key=>b.task===k?c[key]:null;
+  let h='<h4 id="subsec">2. Choose a target for '+T.name+'</h4>';
+  switch(k){
+    case 'study':case 'practice':{
+      const ty=k==='study'?'mental':'physical',key=k==='study'?'library':'dojo';
+      h+='<div class="mgrid">';
+      SKILLS.filter(s=>s.type===ty).forEach(s=>{const st=S.skills[s.id],dis=!!(s.libLv&&lvl('library')<s.libLv);
+        h+=o(s.name,dis?'Requires Library Lv '+s.libLv:'Lv '+st.lv+' · '+Math.floor(st.exp)+'/'+skillNeed(s.id),dis,cur(key)===s.id,'skill:'+s.id,key,s.id,dis?0:st.exp/skillNeed(s.id));});
+      return h+'</div>';}
+    case 'gather':
+      h+='<div class="mgrid">';
+      OUTSIDE.forEach(e=>{h+=o(EL[e].area+' '+EL[e].cn,EL[e].n+' → '+RESN[EL[e].res],false,cur('path')===e,'out:'+e,'path',e);});
+      return h+'</div>';
+    case 'cook':
+      [['food','Food · Fish'],['drink','Drinks · Herbs']].forEach(([kd,l])=>{
+        h+='<div class="cat">'+l+'</div><div class="mgrid">';
+        FOODS.filter(r=>r.kind===kd).forEach(r=>{const dis=lvl('house')<r.lv;h+=o('T'+(r.tier+1)+' '+r.name,dis?'Requires House Lv '+r.lv:costNames(discount(r.cost),true)+' · +'+Math.round(r.val*100)+'% · '+fmtDur(r.dur),dis,cur('house')===r.id,'food:'+r.id,'house',r.id);});
+        h+='</div>';});
+      return h;
+    case 'build':
+      h+='<div class="mgrid">';
+      GRID_ORDER.forEach(a=>{h+=o(areaName(a),'Lv '+lvl(a)+(lvl(a)<MAXLV?' → '+(lvl(a)+1)+' · '+costNames(buildCost(a),true):' (max)'),lvl(a)>=MAXLV,b.task==='build'&&b.target===a,'area:'+a,'target',a);});
+      return h+'</div>';
+    case 'fight':
+      ELK.forEach(e=>{
+        h+='<div class="cat">'+EL[e].n+' '+EL[e].cn+' · '+EL[e].area+'</div><div class="mgrid">';
+        MONS.filter(m=>m.el===e).forEach(m=>{const f=fightStats(m),dis=lvl('gate')<m.gate;
+          h+=o('T'+(m.tier+1)+' '+m.name,dis?'Requires Gate Lv '+m.gate:'Power '+fmt(m.power)+' · '+f.success.toFixed(0)+'% · '+f.time.toFixed(1)+'s'+(f.counter?' ✓':''),dis,cur('gate')===m.id,'mon:'+m.id,'gate',m.id);});
+        h+='</div>';});
+      h+='<div class="cat">Boss Trials · Random Elemental Boss</div><div class="mgrid">';
+      TRIALS.forEach(m=>{const f=fightStats(m),dis=lvl('gate')<m.gate;
+        h+=o('T'+(m.tier+1)+' Boss Trial',dis?'Requires Gate Lv '+m.gate:'~Power '+fmt(m.power)+' · '+f.time.toFixed(1)+'s',dis,cur('gate')===m.id,'mon:'+m.id,'gate',m.id);});
+      return h+'</div>';
+    case 'tend':
+      h+='<div class="mgrid">';
+      HERBS.forEach(x=>{const dis=lvl('garden')<x.lv;h+=o(x.name,dis?'Requires Garden Lv '+x.lv:x.y+' herbs / '+x.t+'s',dis,cur('garden')===x.id,'herb:'+x.id,'garden',x.id);});
+      return h+'</div>';
+    case 'forge':{
+      const sl=M.slot||EQ[c.workshop].slot,el=(M.el&&M.el!=='all')?M.el:EQ[c.workshop].el;
+      h+='<div class="wsrow">'+SLOTS.map(x=>'<button class="btn'+(x.id===sl?' on':'')+'" data-action="wsslot" data-slot="'+x.id+'">'+x.short+'</button>').join('')+'</div>';
+      h+='<div class="wsrow">'+ELK.map(x=>'<button class="btn'+(x===el?' on':'')+'" data-action="wsel" data-el="'+x+'">'+EL[x].n+' '+EL[x].cn+'</button>').join('')+'</div>';
+      h+='<div class="small" style="margin:0 0 6px">'+SLT[sl].name+' · '+EL[el].n+' · uses '+RESN[SLT[sl].res]+'. Pick a tier to start forging or refining it.</div><div class="mgrid">';
+      EQUIP.filter(e=>e.slot===sl&&e.el===el).forEach(e=>{const rf=S.gear[e.id],dis=lvl('workshop')<e.lv,full=rf>=MAXREFINE;
+        h+=o(e.name+(rf!==undefined?' +'+rf:''),dis?'Requires Workshop Lv '+e.lv:full?'Fully refined':'T'+(e.tier+1)+' · Power '+e.p+' · '+costNames(forgeCost(e.id),true),dis||full,cur('workshop')===e.id,'equip:'+e.id,'workshop',e.id);});
+      return h+'</div>';}
+    case 'brew':
+      [['qi','Qi Incense'],['cb','Combat Elixirs'],['ward','Ward Pills'],['bt','Breakthrough Pills']].forEach(([kd,l])=>{
+        h+='<div class="cat">'+l+'</div><div class="mgrid">';
+        PILLS.filter(r=>r.kind===kd).forEach(r=>{const dis=lvl('grotto')<r.lv;let sub=dis?'Requires Grotto Lv '+r.lv:costNames(recipeCost(r),true);
+          if(!dis&&r.kind==='bt')sub+=' · Opens '+BTR[r.bt]+' · Owned '+(S.res['bt'+r.bt]||0);else if(!dis&&r.val)sub+=' · +'+Math.round(r.val*100)+'% · '+fmtDur(r.dur);
+          h+=o((r.kind==='ward'?'':'T'+((r.kind==='bt'?r.bt:r.tier)+1)+' ')+r.name,sub,dis,cur('grotto')===r.id,'pill:'+r.id,'grotto',r.id);});
+        h+='</div>';});
+      return h;
+  }
+  return h;
+}
+function modalTabs(list,cur){return '<div class="wsrow">'+list.map(([k,n])=>`<button class="btn${cur===k?' on':''}" data-action="mtab" data-tab="${k}">${n}</button>`).join('')+'</div>';}
+function modalBody(){
+  if(!M)return '';
+  if(M.type==='box'){
+    const b=S.boxes[M.i];let h='<h4>1. Choose a base task</h4><div class="mgrid">';
+    TASK_ORDER.forEach(k=>{const T=TASKS[k];const dis=T.area&&lvl(T.area)<1;
+      h+=opt({title:T.name,sub:dis?'Requires '+areaName(T.area):(T.area?areaName(T.area):'Any area'),sel:M.base===k,dis:dis,act:'settask',data:{task:k},tip:'task:'+k});});
+    h+='</div>';
+    if(M.base&&MULTI[M.base])h+=boxSubs(b,M.base);
+    return h;
+  }
+  if(M.type==='area'){
+    const a=M.id,A=AREAS[a];let h=`<div class="asub" style="margin-bottom:8px">${A.flavor}</div>`;
+    if(lvl(a)<1&&a!=='meditation'){h+=`<div style="margin-bottom:6px"><span class="lack">This area is locked.</span> Assign a Task Box to Build it, then return here to configure it.</div>`;return h+buildSection(a);}
+    if(a!=='meditation'){h+='<div class="wsrow"><span class="small">Target for</span>'+boxList().map((x,j)=>'<button class="btn'+(M.box===j?' on':'')+'" data-action="mbox" data-i="'+j+'">Task Box '+(j+1)+(TASKS[x.task].area===a?' ●':'')+'</button>').join('')+'</div>';}
+    if(a==='library'||a==='dojo'){
+      const ty=a==='library'?'mental':'physical';const key=a;
+      h+=`<h4>Active ${a==='library'?'Mental':'Physical'} Skill</h4><div class="mgrid">`;
+      SKILLS.filter(s=>s.type===ty).forEach(s=>{const st=S.skills[s.id];const dis=s.libLv&&lvl('library')<s.libLv;
+        h+=opt({title:s.name,sub:dis?'Requires Library Lv '+s.libLv:'Lv '+st.lv+' \u00b7 '+Math.floor(st.exp)+'/'+skillNeed(s.id),bar:dis?0:st.exp/skillNeed(s.id),sel:S.cfg[key]===s.id,dis:dis,act:'setcfg',data:{key:key,val:s.id},tip:'skill:'+s.id});});
+      h+='</div>';
+    }else if(a==='path'){
+      h+='<h4>Outside Area</h4><div class="mgrid">';
+      OUTSIDE.forEach(e=>{h+=opt({title:EL[e].area+' '+EL[e].cn,sub:EL[e].n+' \u2192 '+RESN[EL[e].res],sel:S.cfg.path===e,act:'setcfg',data:{key:'path',val:e},tip:'out:'+e});});
+      h+='</div>';
+    }else if(a==='gate'){
+      ELK.forEach(e=>{h+=`<h4>${EL[e].n} ${EL[e].cn} \u2014 ${EL[e].area}</h4><div class="mgrid">`;
+        MONS.filter(m=>m.el===e).forEach(m=>{const f=fightStats(m);const dis=lvl('gate')<m.gate;
+          h+=opt({title:m.name,sub:dis?'Requires Gate Lv '+m.gate:`Power ${fmt(m.power)} \u00b7 ${f.success.toFixed(0)}% \u00b7 ${f.time.toFixed(1)}s`+(f.counter?' \u2713':''),sel:S.cfg.gate===m.id,dis:dis,act:'setcfg',data:{key:'gate',val:m.id},tip:'mon:'+m.id});});
+        h+='</div>';});
+    h+=trialSection();}else if(a==='garden'){
+      h+='<h4>Herb to Tend</h4><div class="mgrid">';
+      HERBS.forEach(x=>{const dis=lvl('garden')<x.lv;h+=opt({title:x.name,sub:dis?'Requires Garden Lv '+x.lv:x.y+' herbs / '+x.t+'s',sel:S.cfg.garden===x.id,dis:dis,act:'setcfg',data:{key:'garden',val:x.id},tip:'herb:'+x.id});});
+      h+='</div>';
+    }else if(a==='house'){
+      const ht=M.tab||FD[S.cfg.house].kind,isF=ht==='food';
+      h+=modalTabs([['food','Food'],['drink','Drinks']],ht);
+      h+=`<div class="small" style="margin:0 0 6px">${isF?'Uses <b>Fish</b>. Boosts global task speed. One Food buff at a time, running alongside one Drink.':'Uses <b>Herbs</b>. Boosts Mental &amp; Physical Skill EXP gain. One Drink buff at a time, running alongside one Food.'}</div>`;
+      h+=`<h4>${isF?'Food':'Drinks'}</h4><div class="mgrid">`;
+      FOODS.filter(r=>r.kind===ht).forEach(r=>{const dis=lvl('house')<r.lv;h+=opt({title:'T'+(r.tier+1)+' '+r.name,sub:dis?'Requires House Lv '+r.lv:costNames(discount(r.cost),true)+' · +'+Math.round(r.val*100)+'% · '+fmtDur(r.dur),sel:S.cfg.house===r.id,dis:dis,act:'setcfg',data:{key:'house',val:r.id},tip:'food:'+r.id});});
+      h+='</div>';
+    }else if(a==='grotto'){
+      const gt=M.tab||({qi:'qi',cb:'combat',ward:'combat',bt:'bt'})[PL[S.cfg.grotto].kind];
+      h+=modalTabs([['qi','Qi Incense'],['combat','Combat Elixirs'],['bt','Breakthrough Pills']],gt);
+      const gd={qi:'Brewed from <b>Herbs</b> and Monster Cores of the same tier (any element). Boosts Qi gained per Meditate. One Qi Incense at a time, running alongside one Combat Elixir.',combat:'Brewed from <b>Herbs</b> and Monster Cores of the same tier (any element). Boosts total Combat Power. One Combat Elixir at a time, running alongside one Qi Incense.',bt:'Brewed from <b>Herbs</b> and Monster Cores. Pills are consumed at every stage advance: 2N, 3N and 5N Tier-N pills for Early→Middle, Middle→Late and Late→Peak, and N+1 Tier-(N+1) pills for Peak→next realm.'};
+      h+=`<div class="small" style="margin:0 0 6px">${gd[gt]}</div>`;
+      const gk=gt==='qi'?'qi':gt==='combat'?'cb':'bt',gtitle={qi:'Qi Incense',combat:'Combat Elixirs',bt:'Breakthrough Pills'}[gt];
+      const gopt=r=>{const dis=lvl('grotto')<r.lv;let sub=dis?'Requires Grotto Lv '+r.lv:costNames(recipeCost(r),true);if(!dis&&r.kind==='bt')sub+=' · Opens '+BTR[r.bt]+' · Owned '+(S.res['bt'+r.bt]||0);else if(!dis&&r.val)sub+=' · +'+Math.round(r.val*100)+'% · '+fmtDur(r.dur);return opt({title:(r.tier!==undefined?'T'+(r.tier+1)+' ':'')+r.name,sub:sub,sel:S.cfg.grotto===r.id,dis:dis,act:'setcfg',data:{key:'grotto',val:r.id},tip:'pill:'+r.id});};
+      h+=`<h4>${gtitle}</h4><div class="mgrid">`+PILLS.filter(r=>r.kind===gk).map(gopt).join('')+'</div>';
+      if(gt==='combat')h+='<h4>Elemental Ward Pills</h4><div class="small" style="margin:0 0 6px">Runs in its own slot. Imbues an element so your gear and pills counter matching monsters.</div><div class="mgrid">'+PILLS.filter(r=>r.kind==='ward').map(gopt).join('')+'</div>';
+    }else if(a==='workshop'){
+      const sl=M.slot||EQ[S.cfg.workshop].slot,el=M.el||EQ[S.cfg.workshop].el,tr=M.tier||0,SL=SLT[sl],ea=el==='all',eln=ea?'All Elements':EL[el].n;
+      h+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">'+SLOTS.map(x=>`<button class="btn${x.id===sl?' on':''}" data-action="wsslot" data-slot="${x.id}">${x.short}</button>`).join('')+'</div>';
+      h+='<div class="wsrow">'+['all',...ELK].map(x=>`<button class="btn${x===el?' on':''}" data-action="wsel" data-el="${x}">${x==='all'?'All':EL[x].n+' '+EL[x].cn}</button>`).join('')+'</div>';
+      h+='<div class="wsrow"><span class="small">Tier</span>'+[0,1,2,3,4,5,6,7,8,9,10].map(x=>`<button class="btn${x===tr?' on':''}" data-action="wstier" data-tier="${x}">${x?x:'All'}</button>`).join('')+'</div>';
+      h+='<div class="wsrow">'+(ea?ELK:[el]).map(x=>`<button class="btn" data-action="bestset" data-el="${x}">Equip Best ${EL[x].n} Set</button>`).join('')+'</div>';
+      if(!ea&&(sl==='rhand'||sl==='lhand')){const A=ARCH[el];h+=`<div class="small" style="margin:0 0 6px"><b>${sl==='rhand'?A.main:A.off}</b> — ${A.tag}. Match both hands for Weapon Resonance, then +5% counter effectiveness per matching Head/Body/Feet piece.</div>`;}
+      h+=`<h4>Forge / Refine — ${SL.name} · ${eln} <small style="font-family:var(--sans);color:var(--mut)">(uses ${RESN[SL.res]}; higher tiers need ${ea?'elemental':EL[el].n} cores from stronger monsters)</small></h4><div class="mgrid">`;
+      EQUIP.filter(e=>e.slot===sl&&(ea||e.el===el)&&(!tr||e.tier===tr-1)).forEach(e=>{const dis=lvl('workshop')<e.lv;const rf=S.gear[e.id];
+        h+=opt({title:e.name+(rf!==undefined?' +'+rf:''),sub:dis?'Requires Workshop Lv '+e.lv:(rf>=MAXREFINE?'Fully refined':'T'+(e.tier+1)+(ea?' · '+EL[e.el].n:'')+' · Power '+e.p+' · '+costNames(forgeCost(e.id),true)),sel:S.cfg.workshop===e.id,dis:dis,act:'setcfg',data:{key:'workshop',val:e.id},tip:'equip:'+e.id});});
+      h+=`</div><h4>Owned — ${SL.name}</h4>`;
+      const owned=EQUIP.filter(e=>e.slot===sl&&S.gear[e.id]!==undefined&&(ea||e.el===el)&&(!tr||e.tier===tr-1));
+      if(!owned.length)h+='<div class="small">Nothing forged for this slot yet.</div>';
+      else{h+='<div class="mgrid">';owned.forEach(e=>{const on=S.equip[sl]===e.id;h+=opt({title:e.name+' +'+S.gear[e.id],sub:(on?'✓ Equipped (click to unequip) · ':'Click to equip · ')+EL[e.el].n+' · Power '+(e.p*(1+.12*S.gear[e.id])).toFixed(1),sel:on,act:'equip',data:{id:e.id},tip:'equip:'+e.id});});h+='</div>';}
+      h+='<h4>Currently Equipped</h4><div class="mgrid">';
+      SLOTS.forEach(x=>{const id=S.equip[x.id];h+=opt({title:x.name,sub:id?EQ[id].name+' +'+S.gear[id]+' · '+EL[EQ[id].el].n:'Empty',sel:x.id===sl,act:'wsslot',data:{slot:x.id},tip:id?'equip:'+id:''});});
+      h+='</div>';
+    }else if(a==='meditation'){
+      h+=`<div style="margin-bottom:6px">Click a Task Box to pick a base task, then its target. Each box runs independently; use || / \u25b6 to pause or resume and \u00d7 to clear one. Boxes: 1 at the start, +1 per level of <b>Void Splitting</b> (needs Library Lv 3; Max Level 5) and +1 at the Early stage of each realm from Qi Gathering to Tribulation Transcendence. Now ${nBoxes()} of ${MAXBOXES} (Void Splitting ${voidBoxes()}/5, Realm ${realmBoxes()}/9).</div>`;
+    }
+    return h+buildSection(a);
+  }
+  if(M.type==='export')return `<div style="margin-bottom:6px">Copy this save string and keep it somewhere safe.</div><textarea id="saveStr" readonly>${exportStr()}</textarea><div style="margin-top:8px"><button class="btn" data-action="copy">Copy to clipboard</button></div>`;
+  if(M.type==='import')return `<div style="margin-bottom:6px">Paste a save string below. This replaces your current progress.</div><textarea id="impStr"></textarea><div style="margin-top:8px"><button class="btn" data-action="doimport">Import</button> <span id="impMsg" class="lack"></span></div>`;
+  return '';
+}
+function openModal(m){M=m;let title='';
+  if(m.type==='box')title='Task Box '+(m.i+1);else if(m.type==='area')title=AREAS[m.id].name+' '+AREAS[m.id].cn;else if(m.type==='export')title='Export Save';else title='Import Save';
+  $('#mtitle').textContent=title;$('#modal').classList.remove('hidden');refreshModal();
+}
+function refreshModal(){if(!M)return;const mb=$('#mbody');const st=mb.scrollTop;const real=S.cfg;if(M.type==='area'&&S.boxes[M.box])S.cfg=S.boxes[M.box].cfg;try{mb.innerHTML=modalBody();}finally{S.cfg=real;}mb.scrollTop=st;}
+function closeModal(){M=null;$('#modal').classList.add('hidden');}
+
+/* ===================== SAVE / LOAD ===================== */
+function exportStr(){return 'DAO1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));}
+function parseSave(str){
+  if(str.startsWith('DAO1:'))str=str.slice(5);
+  const raw=typeof str==='string'&&str.trim().startsWith('{')?str:decodeURIComponent(escape(atob(str.trim())));
+  return JSON.parse(raw);
+}
+function fixCfg(c,lib){const o=Object.assign({...DEFCFG},c||{});const maps={library:SK,dojo:SK,gate:MON,garden:HB,house:FD,workshop:EQ,grotto:PL};for(const k in maps)if(!maps[k][o[k]])o[k]=DEFCFG[k];if(!ELK.includes(o.path))o.path='wood';if(SK[o.library].libLv&&(lib|0)<SK[o.library].libLv)o.library=DEFCFG.library;return o;}
+function normalize(d){
+  const n=newState();
+  const o=Object.assign(n,d);
+  o.res=Object.assign(newState().res,d.res||{});ELK.forEach(e=>{const old=(d.res||{})['core_'+e];if(old>0)o.res['core_'+e+'_0']+=old;delete o.res['core_'+e];});
+  o.areas=Object.assign(newState().areas,d.areas||{});
+  o.skills=Object.assign(newState().skills,d.skills||{});
+  o.cfg=fixCfg(d.cfg,o.areas.library);
+  for(const k in DEFCFG){const maps={library:SK,dojo:SK,gate:MON,garden:HB,house:FD,workshop:EQ,grotto:PL};if(maps[k]&&!maps[k][o.cfg[k]])o.cfg[k]=DEFCFG[k];}
+  if(!ELK.includes(o.cfg.path))o.cfg.path='wood';
+  if(SK[o.cfg.library].libLv&&(o.areas.library|0)<SK[o.cfg.library].libLv)o.cfg.library=DEFCFG.library;
+  o.gear={};for(const id in (d.gear||{}))if(EQ[id])o.gear[id]=d.gear[id];o.equip={rhand:null,lhand:null,head:null,body:null,feet:null};for(const sl of SLOTK){const id=(d.equip||{})[sl];if(id&&EQ[id]&&o.gear[id]!==undefined)o.equip[sl]=id;}o.buffs=d.buffs||{};delete o.relics;o.brelics={};for(const r of BRELICS)if((d.brelics||{})[r.id])o.brelics[r.id]=true;o.log=d.log||[];o.seen=d.seen||{};
+  o.step=clamp(o.step|0,0,MAXSTEP);
+  o.boxes=(d.boxes&&d.boxes.length?d.boxes:[newBox()]).slice(0,MAXBOXES).map(b=>Object.assign(newBox(),b,{paid:(b.paid&&typeof b.paid==='object')?b.paid:null,paused:!!b.paused,prog:clamp(+b.prog||0,0,1),cfg:fixCfg(b.cfg||d.cfg,o.areas.library)}));
+  if(!TASKS[o.boxes[0].task])o.boxes[0].task='meditate';
+  o.boxes.forEach(b=>{if(!TASKS[b.task])b.task='meditate';if(!AREAS[b.target])b.target='path';});
+  return o;
+}
+function migrateSave(raw){
+  const isO=x=>x&&typeof x==='object'&&!Array.isArray(x);
+  if(!isO(raw))throw new Error('Save data is not an object');
+  const def=newState(),base=newState(),v=+raw.v||1,m=base;
+  // top-level primitives
+  m.step=Number.isFinite(+raw.step)?clamp(+raw.step|0,0,MAXSTEP):def.step;
+  m.dark=!!raw.dark;
+  m.saved=(Number.isFinite(+raw.saved)&&+raw.saved>0)?+raw.saved:Date.now();
+  // dictionaries: defaults first, then saved values on top (new keys auto-initialize)
+  for(const k of ['res','areas','cfg','gear','equip','buffs','brelics','seen'])m[k]=Object.assign({},base[k],isO(raw[k])?raw[k]:{});
+  for(const k in m.res){if(typeof m.res[k]!=='number'||!Number.isFinite(m.res[k])||m.res[k]<0)m.res[k]=(def.res[k]!==undefined?def.res[k]:0);}
+  for(const k in m.areas){const n=+m.areas[k];m.areas[k]=Number.isFinite(n)?clamp(n|0,0,MAXLV):(def.areas[k]||0);}
+  // skills: every known skill hydrated as {lv:0,exp:0,...saved}
+  const rs=isO(raw.skills)?raw.skills:{};
+  m.skills={};
+  for(const id in SK){const s=Object.assign({lv:0,exp:0},isO(rs[id])?rs[id]:{});
+    s.lv=Number.isFinite(+s.lv)?clamp(+s.lv|0,0,SK[id].max||50):0;s.exp=Number.isFinite(+s.exp)&&+s.exp>0?+s.exp:0;m.skills[id]=s;}
+  m.log=Array.isArray(raw.log)?raw.log:[];
+  // boxes
+  const rb=Array.isArray(raw.boxes)&&raw.boxes.length?raw.boxes:[newBox()];
+  m.boxes=rb.slice(0,MAXBOXES).map(b=>({...newBox(),...(isO(b)?b:{}),cfg:{...DEFCFG,...((isO(b)&&isO(b.cfg))?b.cfg:{})}}));
+  // version migrations (add patch rules here for future save-format changes)
+  if(v<2){
+    // v1 -> v2: no data changes required; missing fields are filled by the defaults above.
+  }
+  m.v=SAVE_VERSION;
+  // validate ids, clamp ranges and sanitize box configs
+  const out=normalize(m);out.v=SAVE_VERSION;
+  const prev=S;S=out;try{ensureBoxes();}finally{S=prev;}
+  return out;
+}
+function save(silent=true){
+  S.saved=Date.now();
+  const el=$('#autoSaved');
+  try{
+    localStorage.setItem(SAVE_KEY,JSON.stringify(S));
+    if(el){const d=new Date(S.saved),p=n=>('0'+n).slice(-2);el.textContent='Auto-saved '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());}
+    if(!silent)addLog('Progress saved.','jade');
+  }catch(e){
+    if(el)el.textContent='Auto-save failed';
+    if(!silent)addLog('Saving failed: '+e.message,'crim');
+  }
+}
+function saveGame(flash){save(!flash);}
+function applyState(o,offline){
+  S=migrateSave(o);RC=null;relicHtml='';armHtml='';ensureBoxes();
+  $('#log').innerHTML='';S.log.slice(-150).forEach(e=>appendLog(e,true));
+  hist=Array.from({length:10},()=>({}));cur={};fightAgg={};
+  document.body.classList.toggle('dark',!!S.dark);
+  if(offline){const el=Math.min((Date.now()-S.saved)/1000,1800);
+    if(el>30){quiet=true;for(let i=0;i<Math.floor(el*2);i++)tick(.5);quiet=false;hist=Array.from({length:10},()=>({}));fightAgg={};
+      addLog('You return from closed-door cultivation. '+Math.floor(el/60)+' minute(s) have passed in the sect.','gold');}}
+  RC=null;relicHtml='';armHtml='';D.grid=true;
+  document.body.classList.toggle('dark',!!S.dark);
+  renderGrid();updateLeft();
+}
+function loadGame(offline){
+  try{const t=localStorage.getItem(SAVE_KEY);if(!t){return false;}applyState(JSON.parse(t),offline);return true;}
+  catch(e){addLog('Loading failed: '+e.message,'crim');return false;}
+}
+
+/* ===================== EVENTS ===================== */
+document.addEventListener('click',e=>{
+  if(e.target.id==='modal'){closeModal();return;}
+  const a=e.target.closest('[data-action]');if(!a)return;
+  if(a.classList.contains('dis'))return;
+  const d=a.dataset;
+  switch(d.action){
+    case 'box':openModal({type:'box',i:+d.i});break;
+    case 'pause':{const pb=S.boxes[+d.i];if(pb&&pb.task!=='idle')pb.paused=!pb.paused;break;}
+    case 'clear':setBoxTask(+d.i,'idle');break;
+    case 'area':openModal({type:'area',id:d.area,box:defBox(d.area)});break;
+    case 'closemodal':closeModal();break;
+    case 'tab':{const tabs={inv:'#inv',equip:'#equipv',skills:'#skills'};for(const k in tabs)$(tabs[k]).style.display=d.tab===k?'':'none';}a.parentElement.querySelectorAll('.tab').forEach(t=>t.classList.toggle('sel',t.dataset.tab===d.tab));break;
+    case 'settask':{if(MULTI[d.task]){M.base=d.task;refreshModal();const ss=$('#subsec');if(ss)ss.scrollIntoView({block:'nearest'});}else{setBoxTask(M.i,d.task);closeModal();}break;}
+    case 'pick':{const bx=S.boxes[M.i];if(!bx)break;if(d.task==='build')setBoxTask(M.i,'build',d.val);else{setBoxTask(M.i,d.task);bx.cfg[d.key]=d.val;S.cfg[d.key]=d.val;}closeModal();break;}
+    case 'boxbuild':setBoxTask(+d.i,'build',d.area);refreshModal();break;
+    case 'mbox':M.box=+d.i;refreshModal();break;
+    case 'setcfg':{const bx=S.boxes[M.box];if(bx){if(TASKS[bx.task].area===M.id){refund(bx.paid);bx.paid=null;bx.prog=0;bx.jit=1;}bx.cfg[d.key]=d.val;}S.cfg[d.key]=d.val;D.grid=true;refreshModal();break;}
+    case 'equip':{const sl=EQ[d.id].slot;S.equip[sl]=S.equip[sl]===d.id?null:d.id;refreshModal();break;}
+    case 'wsslot':M.slot=d.slot;refreshModal();break;
+    case 'wsel':M.el=d.el;refreshModal();break;
+    case 'wstier':M.tier=+d.tier;refreshModal();break;
+    case 'mtab':M.tab=d.tab;refreshModal();break;
+    case 'bestset':equipBest(d.el);refreshModal();break;
+    case 'rtab':{$('#relics').style.display=d.tab==='rel'?'':'none';$('#armory').style.display=d.tab==='arm'?'':'none';a.parentElement.querySelectorAll('.tab').forEach(t=>t.classList.toggle('sel',t.dataset.tab===d.tab));relicHtml='';armHtml='';updateRelics();updateArmory();break;}
+    case 'breakthrough':doBreakthrough();break;
+    case 'save':saveGame(true);break;
+    case 'load':if(loadGame(false))addLog('You recall the saved tablet. (Loaded)','jade');else addLog('No saved game found.','crim');break;
+    case 'reset':{
+      if(!a.dataset.armed){a.dataset.armed='1';a.textContent='Click again to confirm';setTimeout(()=>{delete a.dataset.armed;a.textContent='Reset';},4000);break;}
+      delete a.dataset.armed;a.textContent='Reset';
+      try{localStorage.removeItem(SAVE_KEY);}catch(x){}
+      const dk=S.dark;S=newState();S.dark=dk;RC=null;armHtml='';relicHtml='';$('#log').innerHTML='';hist=Array.from({length:10},()=>({}));cur={};fightAgg={};document.body.classList.toggle('dark',dk);intro();D.grid=true;updateLeft();break;}
+    case 'dark':S.dark=!S.dark;document.body.classList.toggle('dark',S.dark);updateLeft();break;
+    case 'export':openModal({type:'export'});break;
+    case 'import':openModal({type:'import'});break;
+    case 'copy':{const t=$('#saveStr');t.select();try{navigator.clipboard.writeText(t.value);}catch(x){document.execCommand('copy');}break;}
+    case 'doimport':{try{const o=parseSave($('#impStr').value);if(!o||typeof o!=='object'||!o.res)throw new Error('not a save');o.saved=Date.now();migrateSave(o);closeModal();applyState(o,false);saveGame(false);addLog('Save string imported. The sect remembers.','gold');}catch(x){$('#impMsg').textContent='Invalid save string — nothing was changed.';addLog('Import failed: the save string is invalid or corrupted. Your current progress is untouched.','crim');}break;}
+  }
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+/* ===================== MAIN LOOP ===================== */
+function intro(){
+  addLog('You wake in a drafty hut at the foot of a nameless mountain. The sect is yours to raise, one plank and one stone at a time.','gold');
+  addLog('Click the task bar in the <b>Meditation Area</b> to choose what to do. Try <b>Gather</b> on your <b>Path</b>, then <b>Build</b> new areas with what you bring home.','');
+}
+let last=performance.now(),acc=0,saveT=0,uiT=0;
+function frame(now){
+  let dt=(now-last)/1000;last=now;if(dt>600)dt=600;
+  acc+=dt;
+  if(acc>5)quiet=true;
+  let n=0;while(acc>=.1&&n<6500){tick(.1);acc-=.1;n++;}
+  if(n>=6500)acc=0;
+  quiet=false;
+  if(D.grid&&!(document.activeElement&&document.activeElement.classList.contains('tsel'))){D.grid=false;renderGrid();}
+  updateBoxes();
+  uiT+=dt;if(uiT>=.25){uiT=0;updateLeft();}
+  requestAnimationFrame(frame);
+}
+$('#verTag').textContent=GAME_VERSION;
+buildInv();buildEquip();buildSkills();
+if(!loadGame(true)){intro();updateLeft();}
+else if(!S.log.length)intro();
+document.body.classList.toggle('dark',!!S.dark);
+renderGrid();
+requestAnimationFrame(frame);
+if(!window.__daoAutoSave){window.__daoAutoSave=setInterval(()=>save(true),15000);}
+window.addEventListener('beforeunload',()=>save(true));
+</script>
+
+</body></html>
