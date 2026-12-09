@@ -165,7 +165,7 @@ header,#cult,#app,#quick{min-width:1200px}
 'use strict';
 /* ===================== DATA ===================== */
 const SAVE_KEY='dao_of_the_sect_v1';
-const GAME_VERSION = 'v0.1.1';
+const GAME_VERSION = 'v0.1.2';
 const SAVE_VERSION = 2;
 const MAXSTEP=40, MAXLV=10, NT=10;
 const EL={
@@ -598,12 +598,18 @@ function fightDone(m){if(m.trial)m=BOSSES[Math.floor(Math.random()*5)*NT+m.tier]
   }else a.l++;
 }
 let FORGE_ORDER=null;
-function autoAdvanceForge(b,doneId){
+function nextAutoForgeId(excludeBox){
   if(!FORGE_ORDER)FORGE_ORDER=EQUIP.slice().sort((x,y)=>x.tier-y.tier||ELK.indexOf(x.el)-ELK.indexOf(y.el)||SLOTK.indexOf(x.slot)-SLOTK.indexOf(y.slot));
-  const nx=FORGE_ORDER.find(e=>e.id!==doneId&&(S.gear[e.id]===undefined||S.gear[e.id]<MAXREFINE)&&lvl('workshop')>=e.lv);
-  if(!nx){addLog('Auto-Advance Forge: every item your Workshop can forge is now at +'+MAXREFINE+'. The forge falls quiet.','jade');return;}
-  b.cfg.workshop=nx.id;b._fw=nx.id;b.prog=0;b.paid=null;D.grid=true;
-  addLog('Auto-Advance Forge: moving on to <b>'+nx.name+'</b>.','jade');
+  const open=FORGE_ORDER.filter(it=>lvl('workshop')>=it.lv&&(S.gear[it.id]===undefined?-1:S.gear[it.id])<MAXREFINE);
+  const free=open.find(it=>!boxList().some(o=>o!==excludeBox&&o.task==='forge'&&o.cfg.workshop===it.id));
+  const pick=free||open[0];
+  return pick?pick.id:null;
+}
+function autoAdvanceForge(b,doneId){
+  const nid=nextAutoForgeId(b);
+  if(!nid){addLog('Auto-Advance Forge: every item your Workshop can forge is now at +'+MAXREFINE+'. The forge falls quiet.','jade');return;}
+  b.cfg.workshop=nid;S.cfg.workshop=nid;b._fw=nid;b.prog=0;b.paid=null;D.grid=true;
+  addLog('Auto-Advance Forge: moving on to <b>'+EQ[nid].name+'</b>.','jade');
 }
 function equipBest(el){
   const got=[],miss=[];
@@ -639,7 +645,16 @@ function withCfg(b,fn){const real=S.cfg;S.cfg=b.cfg;try{return fn();}finally{S.c
 function tickBox(b,dt){const r=withCfg(b,()=>tickBoxIn(b,dt));if(b._fw){S.cfg.workshop=b._fw;b._fw=null;}return r;}
 function tickBoxIn(b,dt){
   if(b.task==='idle'||b.paused){b.stat='';return;}
-  const chk=check(b);
+  let chk=check(b);
+  if(!chk.ok&&b.task==='forge'&&S.autoForge&&chk.reason==='Fully refined'){
+    const nid=nextAutoForgeId(b);
+    if(nid){
+      refund(b.paid);b.paid=null;b.prog=0;
+      b.cfg.workshop=nid;S.cfg.workshop=nid;b._fw=nid;D.grid=true;
+      addLog('Auto-Advance Forge: another box finished that item. Moving on to <b>'+EQ[nid].name+'</b>.','jade');
+      chk=check(b);
+    }
+  }
   if(!chk.ok){b.stat=chk.reason;return;}
   if(!b.paid){const c=taskCost(b);if(c){if(!canAfford(c)){b.stat='Lacking materials';return;}b.paid=pay(c);}else b.paid={};}
   b.stat='';
