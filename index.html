@@ -121,7 +121,7 @@ header,#cult,#app,#quick{min-width:1200px}
 <header>
   <div class="logo">Chronicle of the Five Elements<span>五行</span></div>
   <div class="sp"></div>
-  <span class="hint">a quiet path of Qi, craft, and ten realms</span>
+  <span class="hint">a quiet path of Qi</span>
   <span class="mono" id="verTag" style="font-size:11px;color:var(--mut);opacity:.8"></span>
   <button class="btn" data-action="dark" id="darkBtn1">Dark Mode</button>
 </header>
@@ -165,7 +165,7 @@ header,#cult,#app,#quick{min-width:1200px}
 'use strict';
 /* ===================== DATA ===================== */
 const SAVE_KEY='dao_of_the_sect_v1';
-const GAME_VERSION = 'v0.1.4';
+const GAME_VERSION = 'v0.1.5';
 const SAVE_VERSION = 2;
 const MAXSTEP=40, MAXLV=10, NT=10;
 const EL={
@@ -188,7 +188,7 @@ const AREAS={
   garden:{name:'Garden',cn:'\u85e5\u5712',task:'Tend',base:{wood:10,stone:10},flavor:'Spirit herbs drink the morning dew.',fx:'+8% herb yield per level above 1. Higher levels unlock rarer herbs.',unlock:'The Garden plots are tilled and ready.'},
   meditation:{name:'Meditation Area',cn:'\u975c\u5ba4',task:'Meditate / Build',base:{wood:20,stone:20},flavor:'A bamboo mat beneath a gnarled pine. Silence.',fx:'+8% Qi per Meditate per level above 1.',unlock:''},
   workshop:{name:'Workshop',cn:'\u5de5\u574a',task:'Forge',base:{wood:15,stone:10},flavor:'Hammer and anvil sing in time with the Dao.',fx:'+8% Forge speed per level above 1. Higher levels unlock finer gear.',unlock:'The Workshop forge is lit for the first time.'},
-  grotto:{name:'Grotto',cn:'\u4e39\u6d1e',task:'Brew',base:{wood:15,stone:20},flavor:'A damp cave where alchemical fires never die.',fx:'+8% Brew speed per level above 1. Higher levels unlock more pills.',unlock:'Cauldron smoke curls from the Grotto.'},
+  grotto:{name:'Grotto',cn:'\u4e39\u6d1e',task:'Transmute',base:{wood:15,stone:20},flavor:'A damp cave where alchemical fires never die.',fx:'+8% Transmute speed per level above 1. Higher levels unlock more pills.',unlock:'Cauldron smoke curls from the Grotto.'},
   gate:{name:'Gate',cn:'\u5c71\u9580',task:'Fight',base:{wood:20,stone:15},flavor:'Beyond the gate, beasts prowl under the moon.',fx:'+8% Fight speed per level above 1. Higher levels allow stronger monsters.',unlock:'The sect Gate is raised. Beasts gather beyond.'},
   path:{name:'Path',cn:'\u5c71\u5f91',task:'Gather',base:{wood:10,stone:5},flavor:'A winding track to the wild lands of the Five Elements.',fx:'+8% Gather yield per level above 1.',unlock:'A trodden Path now leads out into the wilds.'}
 };
@@ -203,7 +203,7 @@ const TASKS={
   fight:{name:'Fight',area:'gate',base:0,desc:'Idle-battle the monster selected for this Task Box. Drops Spirit Stones and Tier-matching Monster Cores (never Qi or Skill EXP).'},
   tend:{name:'Tend',area:'garden',base:12,desc:'Grow the selected herb in the Garden.'},
   forge:{name:'Forge',area:'workshop',base:15,desc:'Forge or refine the selected equipment in the Workshop.'},
-  brew:{name:'Brew',area:'grotto',base:15,desc:'Brew the selected pill or elixir in the Grotto.'},
+  brew:{name:'Transmute',area:'grotto',base:15,desc:'Transmute the selected pill, elixir or talisman in the Grotto.'},
   idle:{name:'Empty',area:null,base:0,desc:'This Task Box is empty.'}
 };
 const TASK_ORDER=['meditate','study','practice','gather','cook','build','fight','tend','forge','brew'];
@@ -265,7 +265,7 @@ const BT_HERBS=[2,3,4,6,8,11,15,20,27,36],BT_CORES=[1,1,1,1,1,1,2,2,2,2];
 const PILLS=[
   ...QIN.map((n,i)=>({id:'qiI'+i,kind:'qi',tier:i,name:n,lv:i+1,t:PILL_T[i],cost:{herbs:TIER_HERBS[i],['tcore_'+i]:TIER_CORES[i]},buff:'qi',val:QI_VAL[i],dur:PILL_DUR[i],desc:'+'+Math.round(QI_VAL[i]*100)+'% Meditate Qi gain for '+fmtDur(PILL_DUR[i])+'.',flavor:QIF[i]})),
   ...CBN.map((n,i)=>({id:'cbE'+i,kind:'cb',tier:i,name:n,lv:i+1,t:PILL_T[i],cost:{herbs:TIER_HERBS[i],['tcore_'+i]:TIER_CORES[i]},buff:'power',val:CB_VAL[i],dur:PILL_DUR[i],desc:'+'+Math.round(CB_VAL[i]*100)+'% total Combat Power for '+fmtDur(PILL_DUR[i])+'.',flavor:CBF[i]})),
-  ...ELK.map((e,i)=>({id:'pill_'+e,kind:'ward',name:EL[e].n+' Ward Pill',lv:2+Math.floor(i/2),t:14,cost:{herbs:2,['ecore_'+e]:1},buff:'elem',el:e,dur:150,desc:'Imbues you with '+EL[e].n+' affinity for 2.5 minutes, countering '+EL[EL[e].counters].n+' monsters.',flavor:'The color of '+EL[e].n+' swirls within the pill.'})),
+  ...ELK.map((e,i)=>({id:'pill_'+e,kind:'ward',name:EL[e].n+' Ward Talisman',lv:2+Math.floor(i/2),t:14,cost:{herbs:2,['ecore_'+e]:1},buff:'elem',el:e,dur:150,desc:'Imbues you with '+EL[e].n+' affinity for 2.5 minutes, countering '+EL[EL[e].counters].n+' monsters.',flavor:'The color of '+EL[e].n+' swirls within the talisman.'})),
   ...BTN.map((n,i)=>({id:'btp'+i,kind:'bt',bt:i,name:n,lv:i+1,t:20+4*i,cost:{herbs:BT_HERBS[i],['tcore_'+i]:BT_CORES[i]},buff:'bt',dur:0,desc:'Tier '+(i+1)+' pill: consumed to enter '+BTR[i]+' and to advance through its stages.',flavor:BTF[i]}))
 ];
 const PL=Object.fromEntries(PILLS.map(p=>[p.id,p]));
@@ -317,7 +317,7 @@ const BRPFX={
   water:['Brine','Tidecaller','Undertow','Maelstrom','Riptide','Moonwave','Abyssal','Tsunami','Frozen-Depth','Primordial-Sea']
 };
 const BRSTAT={wood:['qi','herb'],fire:['craft','attack'],earth:['defense','buildCost'],metal:['exp','core'],water:['gatherYield','fightSpeed']};
-const STATN={qi:'Qi per Meditate',herb:'Garden herb yield',craft:'Forge, Brew & Cook speed',attack:'Attack power',defense:'Defense power',buildCost:'Build cost reduction',exp:'Study & Practice EXP',core:'Monster Core drops',gatherYield:'Gather yield',fightSpeed:'Fight speed',loot:'Loot (stones & core chance)'};
+const STATN={qi:'Qi per Meditate',herb:'Garden herb yield',craft:'Forge, Transmute & Cook speed',attack:'Attack power',defense:'Defense power',buildCost:'Build cost reduction',exp:'Study & Practice EXP',core:'Monster Core drops',gatherYield:'Gather yield',fightSpeed:'Fight speed',loot:'Loot (stones & core chance)'};
 const ALLSTATS=['qi','herb','craft','defense','buildCost','exp','core','gatherYield','fightSpeed','loot'];
 const BRELICS=[],BR={},BRB={};
 ELK.forEach((e,ei)=>{for(let t=0;t<NT;t++){const ty=RTYPES[(t*5+ei)%RTYPES.length];const r={id:'br_'+e+'_'+t,el:e,tier:t,type:ty,boss:'boss_'+e+'_'+t,name:BRPFX[e][t]+' '+ty,stat:BRSTAT[e][t%2],val:.005*(t+1)};r.flavor='Torn from '+BOSSN[e][t]+'. '+EL[e].n+' qi lingers in the '+ty.toLowerCase()+'.';BRELICS.push(r);BR[r.id]=r;BRB[r.boss]=r;}});
@@ -422,7 +422,7 @@ function skillNeed(id){const s=SK[id];return Math.round(30*Math.pow(1.22,S.skill
 function skillMax(id){return SK[id].max||50;}
 function qiNeed(step){return Math.round(50*Math.pow(1.9,step));}
 function qiCap(){return Math.max(100,Math.round(qiNeed(Math.min(S.step,MAXSTEP-1))*1.25));}
-function realmName(step){if(step===0)return 'Mortal (Tier 0)';return REALMS[Math.floor((step-1)/4)]+' \u2014 '+STAGES[(step-1)%4];}
+function realmName(step){if(step===0)return 'Mortal';return REALMS[Math.floor((step-1)/4)]+' \u2014 '+STAGES[(step-1)%4];}
 function needsPill(){return S.step<MAXSTEP;}
 function btReq(s){if(s<=0)return {tier:0,n:1};const N=Math.floor((s-1)/4)+1,st=(s-1)%4;return st===0?{tier:N-1,n:2*N}:st===1?{tier:N-1,n:3*N}:st===2?{tier:N-1,n:5*N}:{tier:N,n:N+1};}
 function btN(){return btReq(S.step).n;}
@@ -584,7 +584,7 @@ function complete(b){
       if(M)refreshModal();break;}
     case 'brew':{const r=PL[S.cfg.grotto];
       if(r.kind==='bt'){S.res['bt'+r.bt]++;cur.pills=(cur.pills||0)+1;addLog('A <b>'+r.name+'</b> condenses in the cauldron. '+r.flavor,'gold');}
-      else{S.buffs[r.buff]=r.el?{rem:r.dur,val:1,el:r.el}:{rem:r.dur,val:r.val};addLog(`You swallow a <b>${r.name}</b>. ${r.flavor}`,'jade');}
+      else{S.buffs[r.buff]=r.el?{rem:r.dur,val:1,el:r.el}:{rem:r.dur,val:r.val};addLog(`${r.kind==='ward'?'You activate a':'You swallow a'} <b>${r.name}</b>. ${r.flavor}`,'jade');}
       if(b.autoBrewing){if(b.savedTask)restoreAutoCook(b);else b.autoBrewing=null;}
       break;}
   }
@@ -701,7 +701,7 @@ function autoBrewCheck(){
 function tick(dt){
   autoCookCheck();autoBrewCheck();
   boxList().forEach(b=>tickBox(b,dt));
-  for(const k in S.buffs){const b=S.buffs[k];if(b.rem>0){b.rem-=dt;if(b.rem<=0)addLog('The effect of <b>'+(k==='elem'?EL[b.el].n+' Ward':BUFFN[k])+'</b> fades.','');}}
+  for(const k in S.buffs){const b=S.buffs[k];if(b.rem>0){b.rem-=dt;if(b.rem<=0)addLog('The effect of <b>'+(k==='elem'?EL[b.el].n+' Ward Talisman':BUFFN[k])+'</b> fades.','');}}
   secAcc+=dt;if(secAcc>=1){secAcc-=1;hist.shift();hist.push(cur);cur={};}
   aggT+=dt;if(aggT>=6){aggT=0;flushFights();}
 }
@@ -729,6 +729,11 @@ function taskOut(b){
     case 'forge':return EQ[S.cfg.workshop].name+' (next +'+((S.gear[S.cfg.workshop]===undefined?-1:S.gear[S.cfg.workshop])+1)+')';
     case 'brew':return PL[S.cfg.grotto].name;
   }return '';
+}
+function realmList(){
+  const cr=S.step?Math.floor((S.step-1)/4):-1;
+  const one=(n,on)=>on?'<b style="font-weight:700;color:var(--ink)">'+n+'</b>':'<span style="color:var(--mut)">'+n+'</span>';
+  return '<div class="fl" style="font-style:normal">'+[one('Mortal (Tier 0)',cr<0)].concat(REALMS.map((n,i)=>one(n,i===cr))).join(' \u2192 ')+'</div>';
 }
 function tip(key){const m=/^box:(\d+)$/.exec(key);if(m&&S.boxes[+m[1]])return withCfg(S.boxes[+m[1]],()=>tip0(key));return tip0(key);}
 function tip0(key){
@@ -759,7 +764,7 @@ function tip0(key){
         ln('Rewards: ~'+m.stones+' Spirit Stones, '+(m.core*100).toFixed(0)+'% '+EL[m.el].n+' Core T'+(m.tier+1))+ln('Requires Gate Lv '+m.gate));}
     case 'herb':{const h=HB[id];return H(h.name,EL[h.el].n+' herb',fl(h.flavor)+ln('Yield: '+h.y+' herbs per '+h.t+'s')+ln('Requires Garden Lv '+h.lv));}
     case 'food':{const r=FD[id];return H(r.name,(r.kind==='drink'?'Drink':'Dish')+' · Tier '+(r.tier+1),fl(r.flavor)+ln(r.desc)+ln('Cost: '+costNames(discount(r.cost),true))+ln('Requires House Lv '+r.lv));}
-    case 'pill':{const r=PL[id];return H(r.name,({qi:'Qi Incense',cb:'Combat Elixir',ward:'Ward Pill',bt:'Breakthrough Pill'})[r.kind]+(r.tier!==undefined?' · Tier '+(r.tier+1):''),fl(r.flavor)+ln(r.desc)+ln('Cost: '+costNames(recipeCost(r),true))+ln('Requires Grotto Lv '+r.lv));}
+    case 'pill':{const r=PL[id];return H(r.name,({qi:'Qi Incense',cb:'Combat Elixir',ward:'Elemental Talisman',bt:'Breakthrough Pill'})[r.kind]+(r.tier!==undefined?' · Tier '+(r.tier+1):''),fl(r.flavor)+ln(r.desc)+ln('Cost: '+costNames(recipeCost(r),true))+ln('Requires Grotto Lv '+r.lv));}
     case 'equip':{const e=EQ[id],rf=S.gear[id];return H(e.name,SLT[e.slot].name+' \u00b7 '+EL[e.el].n,ln('Base Power: <b>'+e.p+'</b>')+(rf!==undefined?ln('Refine: +'+rf+' (Power '+(e.p*(1+.12*rf)).toFixed(1)+')'):'')+ln('Counters '+EL[EL[e.el].counters].n+' monsters.')+passiveTip(e)+ln('Next forge: '+costNames(forgeCost(id),true))+ln('Requires Workshop Lv '+e.lv));}
     case 'out':{const e=EL[id];return H(e.area+' '+e.cn,e.n+' element',ln('Yields: <b>'+RESN[e.res]+'</b>')+ln(e.n+' counters '+EL[e.counters].n+'.'));}
     case 'res':{let b=fl(RESDESC[id])+ln('Rate: <b>'+(rate(id==='cores'?'cores':id)).toFixed(2)+'/s</b>');
@@ -769,10 +774,10 @@ function tip0(key){
       return H(RESN[id],'',b);}
     case 'bt':{if(S.step>=MAXSTEP)return H('Pinnacle','',fl('There is nowhere left to climb.'));
       let b=ln('Qi needed: '+(S.res.qi<qiNeed(S.step)?'<span class="lack">':'<span>')+fmt(qiNeed(S.step))+'</span>');
-      {const bp=PL['btp'+btIdx()];b+=ln('Also consumes <b>'+btN()+' × '+bp.name+'</b>'+(S.res['bt'+btIdx()]<btN()?' <span class="lack">(have '+(S.res['bt'+btIdx()]||0)+')</span>':''))+ln('Brew it in the Grotto (Lv '+bp.lv+'): '+costNames(recipeCost(bp),false));}
+      {const bp=PL['btp'+btIdx()];b+=ln('Also consumes <b>'+btN()+' × '+bp.name+'</b>'+(S.res['bt'+btIdx()]<btN()?' <span class="lack">(have '+(S.res['bt'+btIdx()]||0)+')</span>':''))+ln('Transmute it in the Grotto (Lv '+bp.lv+'): '+costNames(recipeCost(bp),false));}
       
       return H('Breakthrough',realmName(S.step)+' \u2192 '+realmName(S.step+1),b);}
-    case 'realm':return H('Cultivation Realm',realmName(S.step),fl('Mortal (Tier 0) → '+REALMS.join(' → ')+'.')+ln('Realm Tier: <b>'+(S.step?Math.floor((S.step-1)/4)+1:0)+'</b>. Each realm has Early, Middle, Late and Peak stages.')+ln('Skill EXP bonus: <b>×'+realmExpMult().toFixed(2)+'</b> from Cultivation Realm')+ln('Power: <b>'+fmt(playerPower())+'</b>'));
+    case 'realm':return H('Cultivation Realm',realmName(S.step),realmList()+ln('Realm Tier: <b>'+(S.step?Math.floor((S.step-1)/4)+1:0)+'</b>. Each realm has Early, Middle, Late and Peak stages.')+ln('Skill EXP bonus: <b>×'+realmExpMult().toFixed(2)+'</b> from Cultivation Realm')+ln('Power: <b>'+fmt(playerPower())+'</b>'));
     case 'arm':{const e=EQ[id],g=S.gear[id],k=ARM[e.slot][e.el],base=ARM_BASE*(e.tier+1);
       return H(e.name,'Armory · '+SLT[e.slot].name+' · '+EL[e.el].n+' · Tier '+(e.tier+1),ln('Passive: <b>+'+pf(base)+'% '+STATN[k]+'</b> at +0')+(g!==undefined?ln('Crafted · Refine +'+g+': <b>+'+pf(armVal(e))+'%</b> (always active)')+(g<MAXREFINE?ln('Next refine: +'+pf(base*(1+ARM_REFINE*(g+1)))+'%'):ln('Fully refined.')):ln('<span class="lack">Not forged yet.</span> Forge it in the Workshop (Lv '+e.lv+') to enshrine it.'))+ln('Each refine level adds +25% of the base bonus.'));}
     case 'brelic':{const r=BR[id],bm=BOSS[r.boss],own=S.brelics[id];
@@ -857,7 +862,7 @@ function areaSub1(a){
     case 'garden':return 'Tending: <b>'+HB[S.cfg.garden].name+'</b>';
     case 'house':return 'Cooking: <b>'+FD[S.cfg.house].name+'</b>';
     case 'workshop':return 'Forging: <b>'+EQ[S.cfg.workshop].name+'</b>';
-    case 'grotto':return 'Brewing: <b>'+PL[S.cfg.grotto].name+'</b>';
+    case 'grotto':return 'Transmuting: <b>'+PL[S.cfg.grotto].name+'</b>';
   }return '';
 }
 function renderGrid(){
@@ -902,7 +907,7 @@ function boxLabelIn(b){
     case 'fight':{const m=MON[c.gate];return 'Fight: '+(m.trial?m.name:'T'+(m.tier+1)+' '+m.name);}
     case 'tend':return 'Tend: '+HB[c.garden].name;
     case 'forge':return 'Forge: '+EQ[c.workshop].name;
-    case 'brew':{const r=PL[c.grotto];return 'Brew: '+(r.kind==='ward'?'':'T'+((r.kind==='bt'?r.bt:r.tier)+1)+' ')+r.name;}
+    case 'brew':{const r=PL[c.grotto];return 'Transmute: '+(r.kind==='ward'?'':'T'+((r.kind==='bt'?r.bt:r.tier)+1)+' ')+r.name;}
   }return TASKS[b.task].name;
 }
 function boxRate(b,force){
@@ -948,7 +953,7 @@ function updateLeft(){
   }
   updateSkills();updateEquip();updateRelics();updateArmory();
   let e='';
-  for(const k in S.buffs){const b=S.buffs[k];if(b.rem>0){const nm=k==='elem'?EL[b.el].n+' Ward':BUFFN[k];const d=k==='elem'?'Counters '+EL[EL[b.el].counters].n+' monsters':'+'+Math.round(b.val*100)+'%';e+=`<div class="eff" data-tip="eff:${d}"><span>${nm}</span><span class="mono">${Math.ceil(b.rem)}s</span></div>`;}}
+  for(const k in S.buffs){const b=S.buffs[k];if(b.rem>0){const nm=k==='elem'?EL[b.el].n+' Ward Talisman':BUFFN[k];const d=k==='elem'?'Counters '+EL[EL[b.el].counters].n+' monsters':'+'+Math.round(b.val*100)+'%';e+=`<div class="eff" data-tip="eff:${d}"><span>${nm}</span><span class="mono">${Math.ceil(b.rem)}s</span></div>`;}}
   $('#effects').innerHTML=e||'<div class="small">None.</div>';
   $('#darkBtn1').textContent=$('#darkBtn2').textContent=S.dark?'Light Mode':'Dark Mode';
 }
@@ -968,6 +973,14 @@ function buildSection(a){
     h+='</div>';}
   return h;
 }
+const BOXTABS={cook:[['food','Food'],['drink','Drink']],brew:[['qi','Qi Incense'],['cb','Combat Elixirs'],['ward','Talismans'],['bt','Breakthrough Pills']]};
+function boxTab(b,k){
+  const ok=BOXTABS[k].map(x=>x[0]);
+  if(M&&M.tab&&ok.includes(M.tab))return M.tab;
+  if(b.task===k){const r=k==='cook'?FD[b.cfg.house]:PL[b.cfg.grotto];if(r&&ok.includes(r.kind))return r.kind;}
+  return ok[0];
+}
+function boxTabs(b,k){return modalTabs(BOXTABS[k],boxTab(b,k));}
 function boxSubs(b,k){
   const c=b.cfg,T=TASKS[k];
   const o=(title,sub,dis,sel,tipk,key,val,bar)=>opt({title:title,sub:sub,sel:sel,dis:dis,act:'pick',data:{task:k,key:key,val:val},tip:tipk,bar:bar});
@@ -985,7 +998,7 @@ function boxSubs(b,k){
       OUTSIDE.forEach(e=>{h+=o(EL[e].area+' '+EL[e].cn,EL[e].n+' → '+RESN[EL[e].res],false,cur('path')===e,'out:'+e,'path',e);});
       return h+'</div>';
     case 'cook':
-      [['food','Food · Fish'],['drink','Drinks · Herbs']].forEach(([kd,l])=>{
+      h+=boxTabs(b,k);[['food','Food · Fish'],['drink','Drinks · Herbs']].filter(x=>x[0]===boxTab(b,k)).forEach(([kd,l])=>{
         h+='<div class="cat">'+l+'</div><div class="mgrid">';
         FOODS.filter(r=>r.kind===kd).forEach(r=>{const dis=lvl('house')<r.lv;h+=o('T'+(r.tier+1)+' '+r.name,dis?'Requires House Lv '+r.lv:costNames(discount(r.cost),true)+' · +'+Math.round(r.val*100)+'% · '+fmtDur(r.dur),dis,cur('house')===r.id,'food:'+r.id,'house',r.id);});
         h+='</div>';});
@@ -1017,7 +1030,7 @@ function boxSubs(b,k){
         h+=o(e.name+(rf!==undefined?' +'+rf:''),dis?'Requires Workshop Lv '+e.lv:full?'Fully refined':'T'+(e.tier+1)+' · Power '+e.p+' · '+costNames(forgeCost(e.id),true),dis||full,cur('workshop')===e.id,'equip:'+e.id,'workshop',e.id);});
       return h+'</div>';}
     case 'brew':
-      [['qi','Qi Incense'],['cb','Combat Elixirs'],['ward','Ward Pills'],['bt','Breakthrough Pills']].forEach(([kd,l])=>{
+      h+=boxTabs(b,k);[['qi','Qi Incense'],['cb','Combat Elixirs'],['ward','Elemental Talismans'],['bt','Breakthrough Pills']].filter(x=>x[0]===boxTab(b,k)).forEach(([kd,l])=>{
         h+='<div class="cat">'+l+'</div><div class="mgrid">';
         PILLS.filter(r=>r.kind===kd).forEach(r=>{const dis=lvl('grotto')<r.lv;let sub=dis?'Requires Grotto Lv '+r.lv:costNames(recipeCost(r),true);
           if(!dis&&r.kind==='bt')sub+=' · Opens '+BTR[r.bt]+' · Owned '+(S.res['bt'+r.bt]||0);else if(!dis&&r.val)sub+=' · +'+Math.round(r.val*100)+'% · '+fmtDur(r.dur);
@@ -1054,8 +1067,8 @@ function autoBrewSection(){
       '<div class="wsrow" style="margin:3px 0 0;flex-wrap:nowrap"><select class="tsel" style="flex:0 0 110px;width:110px" data-ab="'+kd+'Box" aria-label="'+label+' Task Box">'+boxOpts+'</select>'+
       '<select class="tsel" data-ab="'+kd+'Id" aria-label="'+label+' recipe"'+(recs.length?'':' disabled')+'>'+recOpts+'</select></div></div>';
   };
-  return '<h4>Auto-Brew — Buff Maintenance</h4><div class="small" style="margin:0 0 6px">The chosen Task Box pauses its current task, brews the selected recipe when the buff is about to run out, then resumes exactly where it left off. Needs the Herbs and Monster Cores in stock.</div>'+
-    row('qi','Qi Incense','(Meditate Qi)')+row('cb','Combat Elixir','(Combat Power)')+row('ward','Elemental Ward Pill','(Element Affinity)');
+  return '<h4>Auto-Transmute — Buff Maintenance</h4><div class="small" style="margin:0 0 6px">The chosen Task Box pauses its current task, transmutes the selected recipe when the buff is about to run out, then resumes exactly where it left off. Needs the Herbs and Monster Cores in stock.</div>'+
+    row('qi','Qi Incense','(Meditate Qi)')+row('cb','Combat Elixir','(Combat Power)')+row('ward','Elemental Talisman','(Element Affinity)');
 }
 function modalTabs(list,cur){return '<div class="wsrow">'+list.map(([k,n])=>`<button class="btn${cur===k?' on':''}" data-action="mtab" data-tab="${k}">${n}</button>`).join('')+'</div>';}
 function modalBody(){
@@ -1071,7 +1084,7 @@ function modalBody(){
   if(M.type==='area'){
     const a=M.id,A=AREAS[a];let h=`<div class="asub" style="margin-bottom:8px">${A.flavor}</div>`;
     if(lvl(a)<1&&a!=='meditation'){h+=`<div style="margin-bottom:6px"><span class="lack">This area is locked.</span> Assign a Task Box to Build it, then return here to configure it.</div>`;return h+buildSection(a);}
-    if(a!=='meditation'){h+='<div class="wsrow"><span class="small">Target for</span>'+boxList().map((x,j)=>'<button class="btn'+(M.box===j?' on':'')+'" data-action="mbox" data-i="'+j+'">Task Box '+(j+1)+(TASKS[x.task].area===a?' ●':'')+'</button>').join('')+'</div>';}
+    
     if(a==='library'||a==='dojo'){
       const ty=a==='library'?'mental':'physical';const key=a;
       h+=`<h4>Active ${a==='library'?'Mental':'Physical'} Skill</h4><div class="mgrid">`;
@@ -1102,12 +1115,12 @@ function modalBody(){
     }else if(a==='grotto'){
       const gt=M.tab||({qi:'qi',cb:'combat',ward:'combat',bt:'bt'})[PL[S.cfg.grotto].kind];
       h+=modalTabs([['qi','Qi Incense'],['combat','Combat Elixirs'],['bt','Breakthrough Pills']],gt);
-      const gd={qi:'Brewed from <b>Herbs</b> and Monster Cores of the same tier (any element). Boosts Qi gained per Meditate. One Qi Incense at a time, running alongside one Combat Elixir.',combat:'Brewed from <b>Herbs</b> and Monster Cores of the same tier (any element). Boosts total Combat Power. One Combat Elixir at a time, running alongside one Qi Incense.',bt:'Brewed from <b>Herbs</b> and Monster Cores. Pills are consumed at every stage advance: 2N, 3N and 5N Tier-N pills for Early→Middle, Middle→Late and Late→Peak, and N+1 Tier-(N+1) pills for Peak→next realm.'};
+      const gd={qi:'Transmuted from <b>Herbs</b> and Monster Cores of the same tier (any element). Boosts Qi gained per Meditate. One Qi Incense at a time, running alongside one Combat Elixir.',combat:'Transmuted from <b>Herbs</b> and Monster Cores of the same tier (any element). Boosts total Combat Power. One Combat Elixir at a time, running alongside one Qi Incense.',bt:'Transmuted from <b>Herbs</b> and Monster Cores. Pills are consumed at every stage advance: 2N, 3N and 5N Tier-N pills for Early→Middle, Middle→Late and Late→Peak, and N+1 Tier-(N+1) pills for Peak→next realm.'};
       h+=`<div class="small" style="margin:0 0 6px">${gd[gt]}</div>`;
       const gk=gt==='qi'?'qi':gt==='combat'?'cb':'bt',gtitle={qi:'Qi Incense',combat:'Combat Elixirs',bt:'Breakthrough Pills'}[gt];
       const gopt=r=>{const dis=lvl('grotto')<r.lv;let sub=dis?'Requires Grotto Lv '+r.lv:costNames(recipeCost(r),true);if(!dis&&r.kind==='bt')sub+=' · Opens '+BTR[r.bt]+' · Owned '+(S.res['bt'+r.bt]||0);else if(!dis&&r.val)sub+=' · +'+Math.round(r.val*100)+'% · '+fmtDur(r.dur);return opt({title:(r.tier!==undefined?'T'+(r.tier+1)+' ':'')+r.name,sub:sub,sel:S.cfg.grotto===r.id,dis:dis,act:'setcfg',data:{key:'grotto',val:r.id},tip:'pill:'+r.id});};
       h+=`<h4>${gtitle}</h4><div class="mgrid">`+PILLS.filter(r=>r.kind===gk).map(gopt).join('')+'</div>';
-      if(gt==='combat')h+='<h4>Elemental Ward Pills</h4><div class="small" style="margin:0 0 6px">Runs in its own slot. Imbues an element so your gear and pills counter matching monsters.</div><div class="mgrid">'+PILLS.filter(r=>r.kind==='ward').map(gopt).join('')+'</div>';
+      if(gt==='combat')h+='<h4>Elemental Talismans</h4><div class="small" style="margin:0 0 6px">Runs in its own slot. Imbues an element so your gear and pills counter matching monsters.</div><div class="mgrid">'+PILLS.filter(r=>r.kind==='ward').map(gopt).join('')+'</div>';
       h+=autoBrewSection();
     }else if(a==='workshop'){
       const sl=M.slot||EQ[S.cfg.workshop].slot,el=M.el||EQ[S.cfg.workshop].el,tr=M.tier||0,SL=SLT[sl],ea=el==='all',eln=ea?'All Elements':EL[el].n;
@@ -1255,7 +1268,7 @@ document.addEventListener('click',e=>{
     case 'area':openModal({type:'area',id:d.area,box:defBox(d.area)});break;
     case 'closemodal':closeModal();break;
     case 'tab':{const tabs={inv:'#inv',equip:'#equipv',skills:'#skills'};for(const k in tabs)$(tabs[k]).style.display=d.tab===k?'':'none';}a.parentElement.querySelectorAll('.tab').forEach(t=>t.classList.toggle('sel',t.dataset.tab===d.tab));break;
-    case 'settask':{if(MULTI[d.task]){M.base=d.task;refreshModal();const ss=$('#subsec');if(ss)ss.scrollIntoView({block:'nearest'});}else{setBoxTask(M.i,d.task);closeModal();}break;}
+    case 'settask':{if(MULTI[d.task]){M.base=d.task;M.tab=null;refreshModal();const ss=$('#subsec');if(ss)ss.scrollIntoView({block:'nearest'});}else{setBoxTask(M.i,d.task);closeModal();}break;}
     case 'pick':{const bx=S.boxes[M.i];if(!bx)break;if(d.task==='build')setBoxTask(M.i,'build',d.val);else{setBoxTask(M.i,d.task);bx.cfg[d.key]=d.val;S.cfg[d.key]=d.val;}closeModal();break;}
     case 'boxbuild':setBoxTask(+d.i,'build',d.area);refreshModal();break;
     case 'mbox':M.box=+d.i;refreshModal();break;
