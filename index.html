@@ -165,7 +165,7 @@ header,#cult,#app,#quick{min-width:1200px}
 'use strict';
 /* ===================== DATA ===================== */
 const SAVE_KEY='dao_of_the_sect_v1';
-const GAME_VERSION = 'v0.1.3';
+const GAME_VERSION = 'v0.1.4';
 const SAVE_VERSION = 2;
 const MAXSTEP=40, MAXLV=10, NT=10;
 const EL={
@@ -418,7 +418,7 @@ function boxList(){return S.boxes.slice(0,nBoxes());}
 function totalCores(){return COREK.reduce((a,k)=>a+S.res[k],0);}
 function getRes(k){if(k==='cores')return totalCores();if(k==='pills')return Array.from({length:NT},(_,i)=>i).reduce((a,i)=>a+(S.res['bt'+i]||0),0);if(k.startsWith('tcore_')){const sfx='_'+k.slice(6);return COREK.filter(x=>x.endsWith(sfx)).reduce((a,x)=>a+S.res[x],0);}if(k.startsWith('ecore_')){const pre='core_'+k.slice(6)+'_';return COREK.filter(x=>x.startsWith(pre)).reduce((a,x)=>a+S.res[x],0);}return S.res[k]||0;}
 function fmt(n){return Math.floor(n).toLocaleString('en-US');}
-function skillNeed(id){const s=SK[id];return Math.round(30*Math.pow(1.4,S.skills[id].lv)*(s.mult||1));}
+function skillNeed(id){const s=SK[id];return Math.round(30*Math.pow(1.22,S.skills[id].lv)*(s.mult||1));}
 function skillMax(id){return SK[id].max||50;}
 function qiNeed(step){return Math.round(50*Math.pow(1.9,step));}
 function qiCap(){return Math.max(100,Math.round(qiNeed(Math.min(S.step,MAXSTEP-1))*1.25));}
@@ -554,7 +554,8 @@ function duration(b){
   return Math.max(.5,d/speedMult(k));
 }
 function qiGain(){return 4*Math.pow(1.8,S.step)*(1+bonus('qi')+buffVal('qi')+lb('meditation')+rel('qi')+passives().wood*4);}
-function expGain(area){return 6*(1+bonus('exp')+buffVal('exp')+lb(area)+rel('exp'));}
+function realmExpMult(){return Math.pow(1.25,Math.floor(S.step/4));}
+function expGain(area){return 6*(1+bonus('exp')+buffVal('exp')+lb(area)+rel('exp'))*realmExpMult();}
 function gatherAmt(){return 3*(1+bonus('gatherYield')+lb('path')+rel('gatherYield'));}
 function addSkillExp(id,n){
   if(SK[id].libLv&&lvl('library')<SK[id].libLv)return;
@@ -771,7 +772,7 @@ function tip0(key){
       {const bp=PL['btp'+btIdx()];b+=ln('Also consumes <b>'+btN()+' × '+bp.name+'</b>'+(S.res['bt'+btIdx()]<btN()?' <span class="lack">(have '+(S.res['bt'+btIdx()]||0)+')</span>':''))+ln('Brew it in the Grotto (Lv '+bp.lv+'): '+costNames(recipeCost(bp),false));}
       
       return H('Breakthrough',realmName(S.step)+' \u2192 '+realmName(S.step+1),b);}
-    case 'realm':return H('Cultivation Realm',realmName(S.step),fl('Mortal (Tier 0) → '+REALMS.join(' → ')+'.')+ln('Realm Tier: <b>'+(S.step?Math.floor((S.step-1)/4)+1:0)+'</b>. Each realm has Early, Middle, Late and Peak stages.')+ln('Power: <b>'+fmt(playerPower())+'</b>'));
+    case 'realm':return H('Cultivation Realm',realmName(S.step),fl('Mortal (Tier 0) → '+REALMS.join(' → ')+'.')+ln('Realm Tier: <b>'+(S.step?Math.floor((S.step-1)/4)+1:0)+'</b>. Each realm has Early, Middle, Late and Peak stages.')+ln('Skill EXP bonus: <b>×'+realmExpMult().toFixed(2)+'</b> from Cultivation Realm')+ln('Power: <b>'+fmt(playerPower())+'</b>'));
     case 'arm':{const e=EQ[id],g=S.gear[id],k=ARM[e.slot][e.el],base=ARM_BASE*(e.tier+1);
       return H(e.name,'Armory · '+SLT[e.slot].name+' · '+EL[e.el].n+' · Tier '+(e.tier+1),ln('Passive: <b>+'+pf(base)+'% '+STATN[k]+'</b> at +0')+(g!==undefined?ln('Crafted · Refine +'+g+': <b>+'+pf(armVal(e))+'%</b> (always active)')+(g<MAXREFINE?ln('Next refine: +'+pf(base*(1+ARM_REFINE*(g+1)))+'%'):ln('Fully refined.')):ln('<span class="lack">Not forged yet.</span> Forge it in the Workshop (Lv '+e.lv+') to enshrine it.'))+ln('Each refine level adds +25% of the base bonus.'));}
     case 'brelic':{const r=BR[id],bm=BOSS[r.boss],own=S.brelics[id];
