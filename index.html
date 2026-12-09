@@ -165,7 +165,7 @@ header,#cult,#app,#quick{min-width:1200px}
 'use strict';
 /* ===================== DATA ===================== */
 const SAVE_KEY='dao_of_the_sect_v1';
-const GAME_VERSION = 'v0.1.2';
+const GAME_VERSION = 'v0.1.3';
 const SAVE_VERSION = 2;
 const MAXSTEP=40, MAXLV=10, NT=10;
 const EL={
@@ -390,7 +390,7 @@ function newState(){
   COREK.forEach(k=>res[k]=0);for(let i=0;i<NT;i++)res['bt'+i]=0;
   const skills={};SKILLS.forEach(s=>skills[s.id]={lv:0,exp:0});
   const areas={};for(const a in AREAS)areas[a]=0;areas.meditation=1;areas.path=1;
-  return {v:SAVE_VERSION,res,step:0,areas,skills,boxes:[newBox()],cfg:{...DEFCFG},gear:{},equip:{rhand:null,lhand:null,head:null,body:null,feet:null},buffs:{},brelics:{},log:[],dark:false,saved:Date.now(),seen:{},autoForge:false};
+  return {v:SAVE_VERSION,res,step:0,areas,skills,boxes:[newBox()],cfg:{...DEFCFG},gear:{},equip:{rhand:null,lhand:null,head:null,body:null,feet:null},buffs:{},brelics:{},log:[],dark:false,saved:Date.now(),seen:{},autoForge:false,autoCook:{foodBox:-1,foodId:'food0',drinkBox:-1,drinkId:'drink0'},autoBrew:{qiBox:-1,qiId:'qiI0',cbBox:-1,cbId:'cbE0',wardBox:-1,wardId:'pill_wood'}};
 }
 function newBox(){return {task:'meditate',prog:0,paid:null,paused:false,target:'path',stat:'',dur:5,cfg:{...DEFCFG}};}
 let S=newState();
@@ -570,7 +570,9 @@ function complete(b){
     case 'study':addSkillExp(S.cfg.library,expGain('library'));break;
     case 'practice':addSkillExp(S.cfg.dojo,expGain('dojo'));break;
     case 'gather':{const e=S.cfg.path;gain(EL[e].res,rr(gatherAmt()));logOnce('g_'+e,`You return from the ${EL[e].area} with an armful of ${RESN[EL[e].res].toLowerCase()}.`);break;}
-    case 'cook':{const r=FD[S.cfg.house];S.buffs[r.buff]={rem:r.dur,val:r.val};addLog(r.kind==='drink'?`You drain a cup of <b>${r.name}</b>. ${r.flavor}`:`You finish a plate of <b>${r.name}</b>. ${r.flavor}`,'jade');break;}
+    case 'cook':{const r=FD[S.cfg.house];S.buffs[r.buff]={rem:r.dur,val:r.val};addLog(r.kind==='drink'?`You drain a cup of <b>${r.name}</b>. ${r.flavor}`:`You finish a plate of <b>${r.name}</b>. ${r.flavor}`,'jade');
+      if(b.autoCooking){if(b.savedTask)restoreAutoCook(b);else b.autoCooking=null;}
+      break;}
     case 'build':{const a=b.target;S.areas[a]++;D.grid=true;if(S.areas[a]===1)addLog(AREAS[a].unlock,'gold');else addLog(`The <b>${areaName(a)}</b> is raised to level ${S.areas[a]}.`,'gold');break;}
     case 'fight':fightDone(MON[S.cfg.gate]);break;
     case 'tend':{const h=HB[S.cfg.garden];gain('herbs',rr(h.y*(1+lb('garden')+rel('herb'))));logOnce('h_'+h.id,`Your first <b>${h.name}</b> is ready for harvest. ${h.flavor}`,'jade');break;}
@@ -582,6 +584,7 @@ function complete(b){
     case 'brew':{const r=PL[S.cfg.grotto];
       if(r.kind==='bt'){S.res['bt'+r.bt]++;cur.pills=(cur.pills||0)+1;addLog('A <b>'+r.name+'</b> condenses in the cauldron. '+r.flavor,'gold');}
       else{S.buffs[r.buff]=r.el?{rem:r.dur,val:1,el:r.el}:{rem:r.dur,val:r.val};addLog(`You swallow a <b>${r.name}</b>. ${r.flavor}`,'jade');}
+      if(b.autoBrewing){if(b.savedTask)restoreAutoCook(b);else b.autoBrewing=null;}
       break;}
   }
 }
@@ -661,7 +664,41 @@ function tickBoxIn(b,dt){
   b.dur=duration(b);b.prog+=dt/b.dur;
   if(b.prog>=1){b.prog=0;b.paid=null;complete(b);b.jit=newJit();}
 }
+function restoreAutoCook(b){
+  const s=b.savedTask;
+  if((b.autoCooking||b.autoBrewing)&&s){refund(b.paid);b.task=s.task;b.target=s.target;b.prog=s.prog;b.paid=s.paid;b.cfg={...s.cfg};b.stat='';}
+  b.autoCooking=null;b.autoBrewing=null;b.savedTask=null;D.grid=true;
+}
+function autoCookCheck(){
+  const ac=S.autoCook;if(!ac)return;
+  // a snapshot-less or stalled (e.g. lacking materials) auto-cook hands the box back instead of getting stuck
+  boxList().forEach(b=>{if((b.autoCooking||b.autoBrewing)&&(!b.savedTask||(!b.paid&&b.stat)))restoreAutoCook(b);});
+  [['food','speed'],['drink','exp']].forEach(([kd,bk])=>{
+    const bi=ac[kd+'Box'];if(!(bi>=0&&bi<nBoxes()))return;
+    const b=S.boxes[bi];if(!b||b.paused||b.autoCooking||b.autoBrewing)return;
+    const r=FD[ac[kd+'Id']];if(!r||r.kind!==kd)return;
+    if(lvl('house')<r.lv||!canAfford(recipeCost(r)))return;
+    const bf=S.buffs[bk];
+    if(bf&&bf.rem>0&&bf.rem>Math.max(.5,r.t/speedMult('cook')))return;
+    b.savedTask={task:b.task,target:b.target,prog:b.prog,paid:b.paid,cfg:{...b.cfg}};
+    b.autoCooking=kd;b.task='cook';b.prog=0;b.paid=null;b.cfg.house=r.id;b.stat='';b.paused=false;D.grid=true;
+  });
+}
+function autoBrewCheck(){
+  const ab=S.autoBrew;if(!ab)return;
+  [['qi','qi'],['cb','power'],['ward','elem']].forEach(([kd,bk])=>{
+    const bi=ab[kd+'Box'];if(!(bi>=0&&bi<nBoxes()))return;
+    const b=S.boxes[bi];if(!b||b.paused||b.autoCooking||b.autoBrewing)return;
+    const r=PL[ab[kd+'Id']];if(!r||r.kind!==kd)return;
+    if(lvl('grotto')<r.lv||!canAfford(recipeCost(r)))return;
+    const bf=S.buffs[bk];
+    if(bf&&bf.rem>0&&bf.rem>Math.max(.5,r.t/speedMult('brew')))return;
+    b.savedTask={task:b.task,target:b.target,prog:b.prog,paid:b.paid,cfg:{...b.cfg}};
+    b.autoBrewing=kd;b.task='brew';b.prog=0;b.paid=null;b.cfg.grotto=r.id;b.stat='';b.paused=false;D.grid=true;
+  });
+}
 function tick(dt){
+  autoCookCheck();autoBrewCheck();
   boxList().forEach(b=>tickBox(b,dt));
   for(const k in S.buffs){const b=S.buffs[k];if(b.rem>0){b.rem-=dt;if(b.rem<=0)addLog('The effect of <b>'+(k==='elem'?EL[b.el].n+' Ward':BUFFN[k])+'</b> fades.','');}}
   secAcc+=dt;if(secAcc>=1){secAcc-=1;hist.shift();hist.push(cur);cur={};}
@@ -669,6 +706,7 @@ function tick(dt){
 }
 function setBoxTask(i,task,target){
   const b=S.boxes[i];if(!b)return;
+  if(b.autoCooking||b.autoBrewing){if(b.savedTask)refund(b.savedTask.paid);b.autoCooking=null;b.autoBrewing=null;b.savedTask=null;}
   refund(b.paid);b.paid=null;b.prog=0;b.jit=1;b.paused=false;b.stat='';b.task=task;if(target)b.target=target;D.grid=true;
 }
 function rate(k){let t=0;for(const h of hist)t+=h[k]||0;return t/hist.length;}
@@ -988,6 +1026,36 @@ function boxSubs(b,k){
   }
   return h;
 }
+function autoCookSection(){
+  const ac=S.autoCook,n=nBoxes();
+  const row=(kd,label,note)=>{
+    const bx=ac[kd+'Box'],id=ac[kd+'Id'];
+    const recs=FOODS.filter(r=>r.kind===kd&&lvl('house')>=r.lv);
+    let boxOpts='<option value="-1"'+(bx<0||bx>=n?' selected':'')+'>Off</option>';
+    for(let i=0;i<n;i++)boxOpts+='<option value="'+i+'"'+(bx===i?' selected':'')+'>Box '+(i+1)+'</option>';
+    const recOpts=recs.length?recs.map(r=>'<option value="'+r.id+'"'+(r.id===id?' selected':'')+'>T'+(r.tier+1)+' '+r.name+' · '+costNames(discount(r.cost),false)+' · +'+Math.round(r.val*100)+'%</option>').join(''):'<option value="">None unlocked</option>';
+    return '<div style="margin:0 0 8px"><div style="font-family:var(--serif);font-size:15px;font-weight:600">'+label+' <span class="small" style="font-weight:400">'+note+'</span></div>'+
+      '<div class="wsrow" style="margin:3px 0 0;flex-wrap:nowrap"><select class="tsel" style="flex:0 0 110px;width:110px" data-ac="'+kd+'Box" aria-label="'+label+' Task Box">'+boxOpts+'</select>'+
+      '<select class="tsel" data-ac="'+kd+'Id" aria-label="'+label+' recipe"'+(recs.length?'':' disabled')+'>'+recOpts+'</select></div></div>';
+  };
+  return '<h4>Auto-Cook — Buff Maintenance</h4><div class="small" style="margin:0 0 6px">The chosen Task Box pauses its current task, cooks the selected recipe when the buff is about to run out, then resumes exactly where it left off. Needs the ingredients in stock.</div>'+
+    row('food','Food','(Global Speed)')+row('drink','Drink','(Skill EXP)');
+}
+function autoBrewSection(){
+  const ab=S.autoBrew,n=nBoxes();
+  const row=(kd,label,note)=>{
+    const bx=ab[kd+'Box'],id=ab[kd+'Id'];
+    const recs=PILLS.filter(r=>r.kind===kd&&lvl('grotto')>=r.lv);
+    let boxOpts='<option value="-1"'+(bx<0||bx>=n?' selected':'')+'>Off</option>';
+    for(let i=0;i<n;i++)boxOpts+='<option value="'+i+'"'+(bx===i?' selected':'')+'>Box '+(i+1)+'</option>';
+    const recOpts=recs.length?recs.map(r=>'<option value="'+r.id+'"'+(r.id===id?' selected':'')+'>'+(r.tier!==undefined?'T'+(r.tier+1)+' ':'')+r.name+' · '+costNames(recipeCost(r),false)+(r.val?' · +'+Math.round(r.val*100)+'%':'')+'</option>').join(''):'<option value="">None unlocked</option>';
+    return '<div style="margin:0 0 8px"><div style="font-family:var(--serif);font-size:15px;font-weight:600">'+label+' <span class="small" style="font-weight:400">'+note+'</span></div>'+
+      '<div class="wsrow" style="margin:3px 0 0;flex-wrap:nowrap"><select class="tsel" style="flex:0 0 110px;width:110px" data-ab="'+kd+'Box" aria-label="'+label+' Task Box">'+boxOpts+'</select>'+
+      '<select class="tsel" data-ab="'+kd+'Id" aria-label="'+label+' recipe"'+(recs.length?'':' disabled')+'>'+recOpts+'</select></div></div>';
+  };
+  return '<h4>Auto-Brew — Buff Maintenance</h4><div class="small" style="margin:0 0 6px">The chosen Task Box pauses its current task, brews the selected recipe when the buff is about to run out, then resumes exactly where it left off. Needs the Herbs and Monster Cores in stock.</div>'+
+    row('qi','Qi Incense','(Meditate Qi)')+row('cb','Combat Elixir','(Combat Power)')+row('ward','Elemental Ward Pill','(Element Affinity)');
+}
 function modalTabs(list,cur){return '<div class="wsrow">'+list.map(([k,n])=>`<button class="btn${cur===k?' on':''}" data-action="mtab" data-tab="${k}">${n}</button>`).join('')+'</div>';}
 function modalBody(){
   if(!M)return '';
@@ -1029,6 +1097,7 @@ function modalBody(){
       h+=`<h4>${isF?'Food':'Drinks'}</h4><div class="mgrid">`;
       FOODS.filter(r=>r.kind===ht).forEach(r=>{const dis=lvl('house')<r.lv;h+=opt({title:'T'+(r.tier+1)+' '+r.name,sub:dis?'Requires House Lv '+r.lv:costNames(discount(r.cost),true)+' · +'+Math.round(r.val*100)+'% · '+fmtDur(r.dur),sel:S.cfg.house===r.id,dis:dis,act:'setcfg',data:{key:'house',val:r.id},tip:'food:'+r.id});});
       h+='</div>';
+      h+=autoCookSection();
     }else if(a==='grotto'){
       const gt=M.tab||({qi:'qi',cb:'combat',ward:'combat',bt:'bt'})[PL[S.cfg.grotto].kind];
       h+=modalTabs([['qi','Qi Incense'],['combat','Combat Elixirs'],['bt','Breakthrough Pills']],gt);
@@ -1038,6 +1107,7 @@ function modalBody(){
       const gopt=r=>{const dis=lvl('grotto')<r.lv;let sub=dis?'Requires Grotto Lv '+r.lv:costNames(recipeCost(r),true);if(!dis&&r.kind==='bt')sub+=' · Opens '+BTR[r.bt]+' · Owned '+(S.res['bt'+r.bt]||0);else if(!dis&&r.val)sub+=' · +'+Math.round(r.val*100)+'% · '+fmtDur(r.dur);return opt({title:(r.tier!==undefined?'T'+(r.tier+1)+' ':'')+r.name,sub:sub,sel:S.cfg.grotto===r.id,dis:dis,act:'setcfg',data:{key:'grotto',val:r.id},tip:'pill:'+r.id});};
       h+=`<h4>${gtitle}</h4><div class="mgrid">`+PILLS.filter(r=>r.kind===gk).map(gopt).join('')+'</div>';
       if(gt==='combat')h+='<h4>Elemental Ward Pills</h4><div class="small" style="margin:0 0 6px">Runs in its own slot. Imbues an element so your gear and pills counter matching monsters.</div><div class="mgrid">'+PILLS.filter(r=>r.kind==='ward').map(gopt).join('')+'</div>';
+      h+=autoBrewSection();
     }else if(a==='workshop'){
       const sl=M.slot||EQ[S.cfg.workshop].slot,el=M.el||EQ[S.cfg.workshop].el,tr=M.tier||0,SL=SLT[sl],ea=el==='all',eln=ea?'All Elements':EL[el].n;
       h+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">'+SLOTS.map(x=>`<button class="btn${x.id===sl?' on':''}" data-action="wsslot" data-slot="${x.id}">${x.short}</button>`).join('')+'</div>';
@@ -1095,7 +1165,10 @@ function normalize(d){
   o.step=clamp(o.step|0,0,MAXSTEP);
   o.boxes=(d.boxes&&d.boxes.length?d.boxes:[newBox()]).slice(0,MAXBOXES).map(b=>Object.assign(newBox(),b,{paid:(b.paid&&typeof b.paid==='object')?b.paid:null,paused:!!b.paused,prog:clamp(+b.prog||0,0,1),cfg:fixCfg(b.cfg||d.cfg,o.areas.library)}));
   if(!TASKS[o.boxes[0].task])o.boxes[0].task='meditate';
-  o.boxes.forEach(b=>{if(!TASKS[b.task])b.task='meditate';if(!AREAS[b.target])b.target='path';});
+  o.boxes.forEach(b=>{if(!TASKS[b.task])b.task='meditate';if(!AREAS[b.target])b.target='path';
+    if(b.autoCooking||b.autoBrewing){const s=b.savedTask;if(s&&typeof s==='object'&&TASKS[s.task]){s.target=AREAS[s.target]?s.target:'path';s.prog=clamp(+s.prog||0,0,1);s.paid=(s.paid&&typeof s.paid==='object')?s.paid:null;s.cfg=fixCfg(s.cfg||b.cfg,o.areas.library);
+        if(b.autoBrewing){b.autoBrewing=['qi','cb','ward'].includes(b.autoBrewing)?b.autoBrewing:'qi';b.autoCooking=null;}else{b.autoCooking=(b.autoCooking==='drink')?'drink':'food';b.autoBrewing=null;}}
+      else{b.autoCooking=null;b.autoBrewing=null;b.savedTask=null;}}else{b.autoCooking=null;b.autoBrewing=null;b.savedTask=null;}});
   return o;
 }
 function migrateSave(raw){
@@ -1106,6 +1179,14 @@ function migrateSave(raw){
   m.step=Number.isFinite(+raw.step)?clamp(+raw.step|0,0,MAXSTEP):def.step;
   m.dark=!!raw.dark;
   m.autoForge=!!raw.autoForge;
+  {const ra=isO(raw.autoCook)?raw.autoCook:{};
+    const ib=x=>(x===null||x===undefined||x===''||!Number.isFinite(+x))?-1:clamp(+x|0,-1,MAXBOXES-1);
+    const fid=(x,kd,d)=>(typeof x==='string'&&FD[x]&&FD[x].kind===kd)?x:d;
+    m.autoCook={...def.autoCook,foodBox:ib(ra.foodBox),foodId:fid(ra.foodId,'food',def.autoCook.foodId),drinkBox:ib(ra.drinkBox),drinkId:fid(ra.drinkId,'drink',def.autoCook.drinkId)};}
+  {const rb=isO(raw.autoBrew)?raw.autoBrew:{};
+    const ib=x=>(x===null||x===undefined||x===''||!Number.isFinite(+x))?-1:clamp(+x|0,-1,MAXBOXES-1);
+    const pid=(x,kd,d)=>(typeof x==='string'&&PL[x]&&PL[x].kind===kd)?x:d;
+    m.autoBrew={...def.autoBrew,qiBox:ib(rb.qiBox),qiId:pid(rb.qiId,'qi',def.autoBrew.qiId),cbBox:ib(rb.cbBox),cbId:pid(rb.cbId,'cb',def.autoBrew.cbId),wardBox:ib(rb.wardBox),wardId:pid(rb.wardId,'ward',def.autoBrew.wardId)};}
   m.saved=(Number.isFinite(+raw.saved)&&+raw.saved>0)?+raw.saved:Date.now();
   // dictionaries: defaults first, then saved values on top (new keys auto-initialize)
   for(const k of ['res','areas','cfg','gear','equip','buffs','brelics','seen'])m[k]=Object.assign({},base[k],isO(raw[k])?raw[k]:{});
@@ -1177,7 +1258,7 @@ document.addEventListener('click',e=>{
     case 'pick':{const bx=S.boxes[M.i];if(!bx)break;if(d.task==='build')setBoxTask(M.i,'build',d.val);else{setBoxTask(M.i,d.task);bx.cfg[d.key]=d.val;S.cfg[d.key]=d.val;}closeModal();break;}
     case 'boxbuild':setBoxTask(+d.i,'build',d.area);refreshModal();break;
     case 'mbox':M.box=+d.i;refreshModal();break;
-    case 'setcfg':{const bx=S.boxes[M.box];if(bx){if(TASKS[bx.task].area===M.id){refund(bx.paid);bx.paid=null;bx.prog=0;bx.jit=1;}bx.cfg[d.key]=d.val;}S.cfg[d.key]=d.val;D.grid=true;refreshModal();break;}
+    case 'setcfg':{const bx=S.boxes[M.box];if(bx){if(TASKS[bx.task].area===M.id){if(bx.autoCooking||bx.autoBrewing){if(bx.savedTask)refund(bx.savedTask.paid);bx.autoCooking=null;bx.autoBrewing=null;bx.savedTask=null;}refund(bx.paid);bx.paid=null;bx.prog=0;bx.jit=1;}bx.cfg[d.key]=d.val;}S.cfg[d.key]=d.val;D.grid=true;refreshModal();break;}
     case 'equip':{const sl=EQ[d.id].slot;S.equip[sl]=S.equip[sl]===d.id?null:d.id;refreshModal();break;}
     case 'wsslot':M.slot=d.slot;refreshModal();break;
     case 'wsel':M.el=d.el;refreshModal();break;
@@ -1200,6 +1281,20 @@ document.addEventListener('click',e=>{
     case 'copy':{const t=$('#saveStr');t.select();try{navigator.clipboard.writeText(t.value);}catch(x){document.execCommand('copy');}break;}
     case 'doimport':{try{const o=parseSave($('#impStr').value);if(!o||typeof o!=='object'||!o.res)throw new Error('not a save');o.saved=Date.now();migrateSave(o);closeModal();applyState(o,false);saveGame(false);addLog('Save string imported. The sect remembers.','gold');}catch(x){$('#impMsg').textContent='Invalid save string — nothing was changed.';addLog('Import failed: the save string is invalid or corrupted. Your current progress is untouched.','crim');}break;}
   }
+});
+document.addEventListener('change',e=>{
+  const t=e.target,k=t&&t.dataset&&t.dataset.ac;if(!k)return;
+  const ac=S.autoCook,v=t.value;
+  if(k==='foodBox'||k==='drinkBox'){const n=+v;ac[k]=(Number.isFinite(n)&&n>=0&&n<nBoxes())?n|0:-1;}
+  else if(k==='foodId'||k==='drinkId'){const kd=k==='foodId'?'food':'drink';if(FD[v]&&FD[v].kind===kd)ac[k]=v;}
+  refreshModal();
+});
+document.addEventListener('change',e=>{
+  const t=e.target,k=t&&t.dataset&&t.dataset.ab;if(!k)return;
+  const ab=S.autoBrew,v=t.value;
+  if(k==='qiBox'||k==='cbBox'||k==='wardBox'){const n=+v;ab[k]=(Number.isFinite(n)&&n>=0&&n<nBoxes())?n|0:-1;}
+  else if(k==='qiId'||k==='cbId'||k==='wardId'){const kd=k.slice(0,-2);if(PL[v]&&PL[v].kind===kd)ab[k]=v;}
+  refreshModal();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
 
