@@ -2,9 +2,9 @@
 <title>Chronicle of the Five Elements</title>
 <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f2e9;--card:#ece5d5;--ink:#2b2520;--line:#2b2520;--mut:#7a6f60;--gold:#a9822f;--crim:#9b2c2c;--jade:#3f7d62;--bar:#d9cfb8;--hl:#f3ecda;--serif:'Crimson Text',Georgia,'Times New Roman',serif;--sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;--c-wood:#3f7d62;--c-fire:#9b2c2c;--c-earth:#8c5a2b;--c-metal:#5c636a;--c-water:#2b6cb0}
+:root{--bg:#f6f2e9;--card:#ece5d5;--ink:#2b2520;--line:#2b2520;--mut:#7a6f60;--gold:#a9822f;--crim:#9b2c2c;--jade:#3f7d62;--bar:#d9cfb8;--hl:#f3ecda;--serif:'Crimson Text',Georgia,'Times New Roman',serif;--sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;--c-wood:#3f7d62;--c-fire:#9b2c2c;--c-earth:#8c5a2b;--c-metal:#7d7b76;--c-water:#2b6cb0}
 .el-wood{--ec:var(--c-wood)}.el-fire{--ec:var(--c-fire)}.el-earth{--ec:var(--c-earth)}.el-metal{--ec:var(--c-metal)}.el-water{--ec:var(--c-water)}
-body.dark{--bg:#1b1815;--card:#252019;--ink:#e6dcc8;--line:#7d725f;--mut:#9a8f7a;--gold:#d1a84a;--crim:#d0605a;--jade:#5fb08c;--bar:#38322a;--hl:#2f2920;--c-wood:#5fb08c;--c-fire:#d0605a;--c-earth:#b8824a;--c-metal:#9aa2ab;--c-water:#5a9bd8}
+body.dark{--bg:#1b1815;--card:#252019;--ink:#e6dcc8;--line:#7d725f;--mut:#9a8f7a;--gold:#d1a84a;--crim:#d0605a;--jade:#5fb08c;--bar:#38322a;--hl:#2f2920;--c-wood:#5fb08c;--c-fire:#d0605a;--c-earth:#b8824a;--c-metal:#a8a59e;--c-water:#5a9bd8}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:13px;display:flex;flex-direction:column;overflow:hidden}
@@ -117,6 +117,23 @@ header,#cult,#app,#quick{min-width:1200px}
 .ac{width:17px;height:16px;border:1px solid var(--bar);font:10px var(--mono);text-align:center;line-height:14px;color:#fff;cursor:help}
 .ac.own{background:var(--ec,var(--jade));border-color:var(--ec,var(--jade))}
 .ac.max{background:var(--ec,var(--gold));border-color:var(--gold)}
+[data-elem=wood]{--eb:#2d7a47;--et:rgba(45,122,71,.10)}
+[data-elem=fire]{--eb:#b83b2b;--et:rgba(184,59,43,.10)}
+[data-elem=earth]{--eb:#a67526;--et:rgba(166,117,38,.10)}
+[data-elem=metal]{--eb:#7d7b76;--et:rgba(125,123,118,.12)}
+[data-elem=water]{--eb:#2a6fa8;--et:rgba(42,111,168,.10)}
+body.dark [data-elem=wood]{--et:rgba(45,122,71,.18)}
+body.dark [data-elem=fire]{--et:rgba(184,59,43,.18)}
+body.dark [data-elem=earth]{--et:rgba(166,117,38,.18)}
+body.dark [data-elem=metal]{--et:rgba(168,165,158,.20)}
+body.dark [data-elem=water]{--et:rgba(42,111,168,.18)}
+.mopt[data-elem],.eqrow[data-elem],.eff[data-elem],.tbox[data-elem]{border-left:3px solid var(--eb);background-image:linear-gradient(var(--et),var(--et))}
+.eqrow[data-elem],.eff[data-elem]{padding-left:6px}
+.mopt[data-elem]:hover:not(.dis),.mopt.sel[data-elem],.tbox[data-elem]:hover,.tbox.stalled[data-elem]{border-left-color:var(--eb)}
+.tbox[data-elem] .fill{background:var(--eb)}
+.tbox:not([data-elem]) .fill{background:rgba(95,88,78,.10);opacity:1;box-shadow:inset -1px 0 0 rgba(95,88,78,.22)}
+body.dark .tbox:not([data-elem]) .fill{background:rgba(225,218,206,.11);box-shadow:inset -1px 0 0 rgba(225,218,206,.22)}
+.tbox.paused:not([data-elem]) .fill{opacity:.5}
 </style>
 <header>
   <div class="logo">Chronicle of the Five Elements<span>五行</span></div>
@@ -830,8 +847,8 @@ function updateEquip(){
       const it=EQ[id],pw=it.p*(1+.12*S.gear[id]);tot+=pw;
       n.textContent=it.name+' +'+S.gear[id];n.style.color='';
       d.textContent='T'+(it.tier+1)+' \u00b7 '+EL[it.el].n+' '+EL[it.el].cn+' \u00b7 Power '+pw.toFixed(1);
-      row.dataset.tip='equip:'+id;
-    }else{n.textContent='Empty';n.style.color='var(--mut)';d.textContent='';delete row.dataset.tip;}
+      row.dataset.tip='equip:'+id;row.dataset.elem=it.el;
+    }else{n.textContent='Empty';n.style.color='var(--mut)';d.textContent='';delete row.dataset.tip;delete row.dataset.elem;}
   });
   const els=[...myElements()];
   const P=passives(),rs=resonance();
@@ -927,6 +944,7 @@ function boxRate(b,force){
     return '+'+(v>=10?v.toFixed(0):v>=1?v.toFixed(1):v.toFixed(2))+'/s';
   });
 }
+function boxElem(b){return withCfg(b,()=>{const c=S.cfg;let x=null;switch(b.task){case 'forge':x=EQ[c.workshop];break;case 'brew':x=PL[c.grotto];break;case 'fight':x=MON[c.gate];break;case 'gather':return ELK.includes(c.path)?c.path:'';case 'tend':return 'wood';}return x&&ELK.includes(x.el)?x.el:'';});}
 function updateBoxes(){
   S.boxes.forEach((b,i)=>{
     const f=$('#bf-'+i);if(!f)return;
@@ -934,6 +952,7 @@ function updateBoxes(){
     const lab=boxLabel(b),i0=b.task==='idle',nm=TASKS[b.task].name,base=i0?'+':nm,tgt=i0?'':lab.slice(nm.length+2),le=$('#bl-'+i),ge=$('#bg-'+i);if(le.textContent!==base)le.textContent=base;if(ge.textContent!==tgt)ge.textContent=tgt;
     const idle=b.task==='idle';
     const bp=$('#bp-'+i);bp.textContent=b.paused?'\u25b6':'||';bp.disabled=idle;bp.parentElement.classList.toggle('paused',!!b.paused);bp.parentElement.classList.toggle('stalled',!idle&&!b.paused&&!!b.stat);
+    {const em=idle?'':boxElem(b),tb=bp.parentElement;if((tb.dataset.elem||'')!==em){if(em)tb.dataset.elem=em;else delete tb.dataset.elem;}}
     const tr=$('#bt-'+i);
     if(idle){tr.textContent='';tr.className='tr';}else if(b.stat){tr.textContent='!';tr.className='tr bad';}else{tr.textContent=((1-b.prog)*(b.dur||1)).toFixed(1)+'s';tr.className='tr';}
   });
@@ -953,15 +972,16 @@ function updateLeft(){
   }
   updateSkills();updateEquip();updateRelics();updateArmory();
   let e='';
-  for(const k in S.buffs){const b=S.buffs[k];if(b.rem>0){const nm=k==='elem'?EL[b.el].n+' Ward Talisman':BUFFN[k];const d=k==='elem'?'Counters '+EL[EL[b.el].counters].n+' monsters':'+'+Math.round(b.val*100)+'%';e+=`<div class="eff" data-tip="eff:${d}"><span>${nm}</span><span class="mono">${Math.ceil(b.rem)}s</span></div>`;}}
+  for(const k in S.buffs){const b=S.buffs[k];if(b.rem>0){const nm=k==='elem'?EL[b.el].n+' Ward Talisman':BUFFN[k];const d=k==='elem'?'Counters '+EL[EL[b.el].counters].n+' monsters':'+'+Math.round(b.val*100)+'%';e+=`<div class="eff"${k==='elem'?` data-elem="${b.el}"`:''} data-tip="eff:${d}"><span>${nm}</span><span class="mono">${Math.ceil(b.rem)}s</span></div>`;}}
   $('#effects').innerHTML=e||'<div class="small">None.</div>';
   $('#darkBtn1').textContent=$('#darkBtn2').textContent=S.dark?'Light Mode':'Dark Mode';
 }
 
 /* ===================== MODALS ===================== */
+function elOfTip(t){if(!t)return '';const i=t.indexOf(':'),k=t.slice(0,i),id=t.slice(i+1);if(k==='out')return ELK.includes(id)?id:'';if(k==='herb')return HB[id]?'wood':'';const x=k==='equip'?EQ[id]:k==='mon'?MON[id]:k==='pill'?PL[id]:null;return x&&ELK.includes(x.el)?x.el:'';}
 function opt(o){
   const d=Object.entries(o.data||{}).map(([k,v])=>`data-${k}="${v}"`).join(' ');
-  return `<div class="mopt${o.sel?' sel':''}${o.dis?' dis':''}" data-action="${o.act}" ${d}${o.tip?` data-tip="${o.tip}"`:''}><b>${o.title}</b><small>${o.sub||''}</small>${o.bar!==undefined?`<div class="mb"><i style="width:${clamp(o.bar,0,1)*100}%"></i></div>`:''}</div>`;
+  return `<div class="mopt${o.sel?' sel':''}${o.dis?' dis':''}" data-action="${o.act}" ${d}${elOfTip(o.tip)?` data-elem="${elOfTip(o.tip)}"`:''}${o.tip?` data-tip="${o.tip}"`:''}><b>${o.title}</b><small>${o.sub||''}</small>${o.bar!==undefined?`<div class="mb"><i style="width:${clamp(o.bar,0,1)*100}%"></i></div>`:''}</div>`;
 }
 function buildSection(a){
   const L=lvl(a);
@@ -1007,16 +1027,16 @@ function boxSubs(b,k){
       h+='<div class="mgrid">';
       GRID_ORDER.forEach(a=>{h+=o(areaName(a),'Lv '+lvl(a)+(lvl(a)<MAXLV?' → '+(lvl(a)+1)+' · '+costNames(buildCost(a),true):' (max)'),lvl(a)>=MAXLV,b.task==='build'&&b.target===a,'area:'+a,'target',a);});
       return h+'</div>';
-    case 'fight':
-      ELK.forEach(e=>{
-        h+='<div class="cat">'+EL[e].n+' '+EL[e].cn+' · '+EL[e].area+'</div><div class="mgrid">';
-        MONS.filter(m=>m.el===e).forEach(m=>{const f=fightStats(m),dis=lvl('gate')<m.gate;
-          h+=o('T'+(m.tier+1)+' '+m.name,dis?'Requires Gate Lv '+m.gate:'Power '+fmt(m.power)+' · '+f.success.toFixed(0)+'% · '+f.time.toFixed(1)+'s'+(f.counter?' ✓':''),dis,cur('gate')===m.id,'mon:'+m.id,'gate',m.id);});
-        h+='</div>';});
-      h+='<div class="cat">Boss Trials · Random Elemental Boss</div><div class="mgrid">';
-      TRIALS.forEach(m=>{const f=fightStats(m),dis=lvl('gate')<m.gate;
-        h+=o('T'+(m.tier+1)+' Boss Trial',dis?'Requires Gate Lv '+m.gate:'~Power '+fmt(m.power)+' · '+f.time.toFixed(1)+'s',dis,cur('gate')===m.id,'mon:'+m.id,'gate',m.id);});
-      return h+'</div>';
+    case 'fight':{
+      const gl=lvl('gate');
+      let ft;if(M&&/^\d$/.test(M.tab||''))ft=+M.tab;else if(b.task===k&&MON[c.gate])ft=MON[c.gate].tier;else ft=clamp(gl-1,0,NT-1);
+      h+='<div class="wsrow">'+Array.from({length:NT},(_,t)=>{const lk=gl<t+1;return '<button class="btn'+(t===ft?' on':'')+'" data-action="mtab" data-tab="'+t+'"'+(lk?' disabled title="Requires Gate Lv '+(t+1)+'"':'')+'>Tier '+(t+1)+(lk?' \u{1F512}':'')+'</button>';}).join('')+'</div>';
+      h+='<div class="mgrid">';
+      MONS.filter(m=>m.tier===ft).forEach(m=>{const f=fightStats(m),dis=gl<m.gate;
+        h+=o(m.name+' '+EL[m.el].cn,dis?'Requires Gate Lv '+m.gate:EL[m.el].n+' · Power '+fmt(m.power)+' · '+f.success.toFixed(0)+'% · '+f.time.toFixed(1)+'s'+(f.counter?' ✓':''),dis,cur('gate')===m.id,'mon:'+m.id,'gate',m.id);});
+      TRIALS.filter(m=>m.tier===ft).forEach(m=>{const f=fightStats(m),dis=gl<m.gate;
+        h+=o('T'+(m.tier+1)+' Boss Trial',dis?'Requires Gate Lv '+m.gate:'Random Elemental Boss · ~Power '+fmt(m.power)+' · '+f.time.toFixed(1)+'s',dis,cur('gate')===m.id,'mon:'+m.id,'gate',m.id);});
+      return h+'</div>';}
     case 'tend':
       h+='<div class="mgrid">';
       HERBS.forEach(x=>{const dis=lvl('garden')<x.lv;h+=o(x.name,dis?'Requires Garden Lv '+x.lv:x.y+' herbs / '+x.t+'s',dis,cur('garden')===x.id,'herb:'+x.id,'garden',x.id);});
@@ -1096,11 +1116,15 @@ function modalBody(){
       OUTSIDE.forEach(e=>{h+=opt({title:EL[e].area+' '+EL[e].cn,sub:EL[e].n+' \u2192 '+RESN[EL[e].res],sel:S.cfg.path===e,act:'setcfg',data:{key:'path',val:e},tip:'out:'+e});});
       h+='</div>';
     }else if(a==='gate'){
-      ELK.forEach(e=>{h+=`<h4>${EL[e].n} ${EL[e].cn} \u2014 ${EL[e].area}</h4><div class="mgrid">`;
-        MONS.filter(m=>m.el===e).forEach(m=>{const f=fightStats(m);const dis=lvl('gate')<m.gate;
-          h+=opt({title:m.name,sub:dis?'Requires Gate Lv '+m.gate:`Power ${fmt(m.power)} \u00b7 ${f.success.toFixed(0)}% \u00b7 ${f.time.toFixed(1)}s`+(f.counter?' \u2713':''),sel:S.cfg.gate===m.id,dis:dis,act:'setcfg',data:{key:'gate',val:m.id},tip:'mon:'+m.id});});
-        h+='</div>';});
-    h+=trialSection();}else if(a==='garden'){
+      const gl=lvl('gate'),gm=MON[S.cfg.gate];
+      let ft;if(/^\d$/.test(M.tab||''))ft=+M.tab;else if(gm)ft=gm.tier;else ft=clamp(gl-1,0,NT-1);
+      h+='<div class="wsrow">'+Array.from({length:NT},(_,t)=>{const lk=gl<t+1;return '<button class="btn'+(t===ft?' on':'')+'" data-action="mtab" data-tab="'+t+'"'+(lk?' disabled title="Requires Gate Lv '+(t+1)+'"':'')+'>Tier '+(t+1)+(lk?' \u{1F512}':'')+'</button>';}).join('')+'</div>';
+      h+='<h4>Tier '+(ft+1)+' Encounters</h4><div class="small" style="margin:0 0 6px">Five elemental beasts plus a Boss Trial that summons one of the five elemental bosses at random. Bosses have a '+pf(BOSS_RELIC_DROP)+'% relic chance per victory.</div><div class="mgrid">';
+      MONS.filter(m=>m.tier===ft).forEach(m=>{const f=fightStats(m),dis=gl<m.gate;
+        h+=opt({title:m.name+' '+EL[m.el].cn,sub:dis?'Requires Gate Lv '+m.gate:EL[m.el].n+' · Power '+fmt(m.power)+' · '+f.success.toFixed(0)+'% · '+f.time.toFixed(1)+'s'+(f.counter?' ✓':'')+' · ~'+m.stones+' Stones, '+Math.round(m.core*100)+'% '+EL[m.el].n+' Core T'+(m.tier+1),sel:S.cfg.gate===m.id,dis:dis,act:'setcfg',data:{key:'gate',val:m.id},tip:'mon:'+m.id});});
+      TRIALS.filter(m=>m.tier===ft).forEach(m=>{const f=fightStats(m),dis=gl<m.gate,have=BRELICS.filter(r=>r.tier===m.tier&&S.brelics[r.id]).length;
+        h+=opt({title:'T'+(m.tier+1)+' Boss Trial',sub:dis?'Requires Gate Lv '+m.gate:'Random Elemental Boss · ~Power '+fmt(m.power)+' · '+f.time.toFixed(1)+'s · ~'+m.stones+' Stones, '+Math.round(m.core*100)+'% Core T'+(m.tier+1)+' · Relics '+have+'/5',sel:S.cfg.gate===m.id,dis:dis,act:'setcfg',data:{key:'gate',val:m.id},tip:'mon:'+m.id});});
+      h+='</div>';}else if(a==='garden'){
       h+='<h4>Herb to Tend</h4><div class="mgrid">';
       HERBS.forEach(x=>{const dis=lvl('garden')<x.lv;h+=opt({title:x.name,sub:dis?'Requires Garden Lv '+x.lv:x.y+' herbs / '+x.t+'s',sel:S.cfg.garden===x.id,dis:dis,act:'setcfg',data:{key:'garden',val:x.id},tip:'herb:'+x.id});});
       h+='</div>';
