@@ -76,6 +76,11 @@
   ['Boss Relic · Tier <N> · <TERM> · <TERM>', '首领遗物 · {0} 阶 · {1} · {2}'],
 
   /* ---- 突破气泡（随境界变化，第一轮终局采不到） ---- */
+  /* ---- 底部自动保存状态（save() 每 15 秒写一次 textContent） ---- */
+  ['Auto-saved <N>:<N>:<N>', '已自动保存 {0}:{1}:{2}'],
+  ['Auto-saved', '已自动保存'],
+  ['Auto-save failed', '自动保存失败'],
+
   ['Qi needed:', '所需灵气：'],
   ['Also consumes', '另需消耗'],
   ['<N> × <TERM>', '{0} × {1}'],
