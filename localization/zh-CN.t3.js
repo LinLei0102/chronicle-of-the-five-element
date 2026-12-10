@@ -1,0 +1,126 @@
+/* 五行纪 汉化 · 骨架模板（分片 3/3）：区域氛围、技能说明、菜肴丹药文案
+ */
+(window.I18N_TEMPLATES = window.I18N_TEMPLATES || []).push(
+  /* ---- 区域氛围 ---- */
+  ['Dusty scrolls whisper the secrets of the mind.', '尘封的卷轴低语着心识之秘。'],
+  ['A modest hearth where rice and tea simmer.', '简朴的灶台，米香与茶烟一同升起。'],
+  ['Wooden dummies, worn by a thousand strikes.', '木人桩上留着千次拳痕。'],
+  ['A bamboo mat beneath a gnarled pine. Silence.', '虬松之下一张竹席，万籁俱寂。'],
+  ['Hammer and anvil sing in time with the Dao.', '锤与砧的声响与道同律。'],
+  ['A damp cave where alchemical fires never die.', '潮湿的洞窟中，丹火长明。'],
+  ['Beyond the <TERM>, beasts prowl under the moon.', '{0}之外，妖兽在月下徘徊。'],
+  ['A winding track to the wild lands of the Five Elements.', '一条蜿蜒小径，通往五行荒野。'],
+  ['Locked — Build to unlock.', '未开启 — 需营建后解锁。'],
+  ['Locked — use the <TERM> task.', '未开启 — 请使用「{0}」任务。'],
+  ['This area is locked.', '此区域尚未开启。'],
+  ['Assign a Task Box to Build it, then return here to configure it.', '指派一个任务栏进行营建，再回来配置。'],
+
+  /* ---- 区域解锁日志 ---- */
+  ['The Library of Scrolls opens its creaking doors.', '藏经阁的大门吱呀开启。'],
+  ['A warm hearth now burns in your House.', '草堂中燃起了第一堆暖火。'],
+  ['The Dojo rings with the first shout of the sect.', '武馆响起宗门的第一声呼喝。'],
+  ['The Garden plots are tilled and ready.', '药园的土地已翻整完毕。'],
+  ['The Workshop forge is lit for the first time.', '工坊的炉火第一次燃起。'],
+  ['Cauldron smoke curls from the Grotto.', '丹洞中腾起一线炉烟。'],
+  ['The sect Gate is raised. Beasts gather beyond.', '山门立起，妖兽在门外聚集。'],
+  ['A trodden Path now leads out into the wilds.', '一条被人踏出的小径通向荒野。'],
+
+  /* ---- 技能说明 ---- */
+  ["Sees the flow of battle before it happens.", '战局未起，先见其流。'],
+  ['Perceives the treasures hidden in a fallen beast.', '能察觉妖兽尸体中藏着的宝物。'],
+  ['A still mind learns twice as fast.', '心如止水，学之倍速。'],
+  ['The oldest breathing method of the Dao.', '道门最古老的吐纳之法。'],
+  ['Material and <TERM>, working as one.', '形与神合，融而为一。'],
+  ['Feel the veins of the <TERM> beneath your <TERM>.', '感受脚下大地的脉络。'],
+  ['Steel is only an extension of intent.', '锋刃不过是意志的延伸。'],
+  ['Flesh tempered like a blade.', '肉身如刃，淬炼而成。'],
+  ['Walk on reeds and leave no ripple.', '踏苇而行，不起涟漪。'],
+  ['A palm that shatters boulders into building stones.', '一掌碎巨岩，皆为建材。'],
+  ['Hands hardened by ten thousand hammer blows.', '双手经万次锤击而坚。'],
+
+  /* ---- 药材文案 ---- */
+  ['Humble, but every alchemist begins here.', '平凡，却是每位丹师的起点。'],
+  ['Blooms only where warm <TERM> pools.', '只在灵气汇聚处绽放。'],
+  ['Its root grows deeper than the sect wall.', '其根比宗门围墙更深。'],
+  ['Petals ring faintly like tiny bells.', '花瓣轻响，如微铃。'],
+  ['Opens once beneath the full moon.', '满月之下只开一次。'],
+  ['Grows only where lightning has struck twice.', '只在被雷击过两次之处生长。'],
+  ['Rises again from its own embers every dawn.', '每至黎明，自余烬中重生。'],
+  ['Said to be the spine of a sleeping mountain.', '传说是沉睡山岳的脊骨。'],
+  ['Its fronds cut the wind that touches them.', '叶片能割断掠过之风。'],
+  ['Pearls cling to it like dew to a spider web.', '珍珠附着其上，如露挂蛛网。'],
+
+  /* ---- 菜肴文案 ---- */
+  ['Plain, warm, and quietly nourishing.', '朴素温热，静默滋养。'],
+  ['Crisp skin, sweet flesh, and a hum of <TERM>.', '皮脆肉甜，隐隐透着灵气。'],
+  ['Slow-braised until the scales turn to gold.', '慢火细炖，直至鳞片转金。'],
+  ['Each bite slides down like a river of <TERM>.', '入口如玉石之河滑落。'],
+  ['A banquet fit for the dragon kings themselves.', '足以宴请龙王的一席。'],
+  ['Raw, pure, and older than the sect.', '生食纯粹，比宗门更古老。'],
+  ['Constellations float in the broth.', '汤中浮着星辰。'],
+  ['Nine seas, nine flavors, one plate.', '九海九味，尽在一盘。'],
+  ['Too vast to finish in a single sitting.', '分量之大，一餐难尽。'],
+  ['The first <TERM>, before the first river.', '最初之鱼，先于最初的江河。'],
+
+  /* ---- 茶酒文案 ---- */
+  ['Bitter on the tongue, sweet to the mind.', '苦涩在舌，甘甜在心。'],
+  ['Steeped in mountain mist until the leaves unfurl.', '以山中雾霭冲泡，待叶舒展。'],
+  ['Grown where the clouds touch the <TERM>.', '生于云海触及山巅之处。'],
+  ['Thick as honey, cold as a winter spring.', '浓如蜜，冷如冬泉。'],
+  ['Nine lotuses, one cup, and a clear <TERM>.', '九朵莲花，一盏清风，头脑清明。'],
+  ['One sip and the heavens grow quiet.', '一饮，天亦静。'],
+  ['Each sip tastes of distant stars.', '每一口都是遥远星辰之味。'],
+  ['Poured only for those who ascend.', '只为飞升者倾杯。'],
+  ['It blooms in the <TERM> space between worlds.', '在世界之间的虚无处绽放。'],
+  ['One drop, and you remember being born.', '一滴入喉，你想起出生之刻。'],
+
+  /* ---- 聚气香文案 ---- */
+  ['A single drop of dawn, folded into a pill.', '一滴晨曦，折叠成丹。'],
+  ['<TERM> runs clear as a mountain brook.', '灵气清如山中溪涧。'],
+  ['Warm as a lotus opening at noon.', '暖如正午莲开。'],
+  ['The sea of clouds fills your lungs.', '云海盈满胸臆。'],
+  ['Heaven itself breathes in time with you.', '天地吐纳，与你同律。'],
+  ['The first breath, before heaven had a name.', '最初一息，早于天之有名。'],
+  ['Smoke curls into the shape of <TERM> sky.', '烟气蜷成空寂之天。'],
+  ['A thousand paths of breath, one fragrance.', '千般吐纳，一缕同香。'],
+  ['Even lightning stills to inhale it.', '连雷霆也为止息一嗅。'],
+  ['The scent of a <TERM> that will not die.', '不朽之身的气息。'],
+
+  /* ---- 战丹文案 ---- */
+  ['Blood runs hot. Bones feel light.', '血热骨轻。'],
+  ['Bones ring like struck bronze.', '骨骼如青铜相击而鸣。'],
+  ['Marrow of a mountain tiger, burned to a glow.', '山虎之髓，烧至炽热。'],
+  ['Dragon blood answers your heartbeat.', '龙血随你心跳而应。'],
+  ['Lightning lives in the fist.', '雷霆藏于拳中。'],
+  ['Even the heavens hesitate to meet your blow.', '连天也迟疑于接你一掌。'],
+  ['Space bends around every strike.', '每一次出手，虚空为之弯折。'],
+  ['Your fist carries a great vehicle of Dao.', '拳中承载大乘法意。'],
+  ['Heavenly lightning bows to your blow.', '天雷亦向你的拳锋低头。'],
+  ['You are the war that heaven fears.', '你便是天所畏惧之战。'],
+
+  /* ---- 破境丹文案 ---- */
+  ['The first pill every disciple learns to burn.', '每名弟子学会炼制的第一颗丹。'],
+  ['Lays the foundation <TERM> beneath the sea of <TERM>.', '在灵气之海下铺就基石。'],
+  ['A golden bead, round and without flaw.', '一枚圆满无瑕的金珠。'],
+  ['An infant soul stirs within the dantian.', '元婴在丹田中初次苏醒。'],
+  ['Soul and Dao draw one breath.', '神魂与大道同吸一息。'],
+  ['<TERM> and self begin to blur.', '虚空与自我渐渐模糊。'],
+  ['<TERM> and heaven become one vessel.', '肉身与天合为一器。'],
+  ['A great vehicle carries the Dao across.', '大乘之器，载道而渡。'],
+  ['Lightning falls, and you do not.', '雷霆落下，而你未落。'],
+  ['Death forgets your name.', '死亡忘记了你的名字。'],
+
+  /* ---- 其它短句 ---- */
+  ['Talismans', '护符'],
+  ['Combat Elixirs', '战丹'],
+  ['Qi Incense', '聚气香'],
+  ['Elemental Talisman', '五行护符'],
+  ['Breakthrough Pill', '破境丹'],
+  ['Transmuted from', '炼制自'],
+  ['Elemental Talismans', '五行护符'],
+  ['Runs in its own slot. Imbues an element so your gear and pills counter matching monsters.', '占用独立栏位。赋予一种五行属性，使你的装备与丹药能克制对应妖兽。'],
+  ['Click to change task.', '点击可更换任务。'],
+  ['Fully refined', '已精炼至满级'],
+  ['None', '无'],
+  ['None.', '无。']
+);
