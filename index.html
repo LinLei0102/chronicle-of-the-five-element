@@ -134,6 +134,8 @@ body.dark [data-elem=water]{--et:rgba(42,111,168,.18)}
 .tbox:not([data-elem]) .fill{background:rgba(95,88,78,.10);opacity:1;box-shadow:inset -1px 0 0 rgba(95,88,78,.22)}
 body.dark .tbox:not([data-elem]) .fill{background:rgba(225,218,206,.11);box-shadow:inset -1px 0 0 rgba(225,218,206,.22)}
 .tbox.paused:not([data-elem]) .fill{opacity:.5}
+.btn.wardbtn{display:block;width:100%;margin:0 0 10px;padding:12px 10px;font-size:20px;font-weight:700;letter-spacing:.5px;border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.btn.wardbtn:hover:not(:disabled){background:var(--hl)}
 </style>
 <header>
   <div class="logo">Chronicle of the Five Elements<span>五行</span></div>
@@ -834,9 +836,9 @@ function buildSkills(){
   $('#skills').innerHTML=h;
 }
 function buildEquip(){
-  let h='';
+  let h='<button class="btn wardbtn" data-action="wardrobe">Wardrobe</button>';
   SLOTS.forEach(x=>{h+=`<div class="eqrow" id="eqr-${x.id}"><div class="eqs">${x.name}</div><div class="eqn" id="eqn-${x.id}">Empty</div><div class="small" id="eqd-${x.id}"></div></div>`;});
-  h+='<div class="small" id="eqsum" style="margin-top:8px"></div><div class="small" style="font-style:italic">Forge and equip gear in the Workshop.</div>';
+  h+='<div class="small" id="eqsum" style="margin-top:8px"></div><div class="small" style="font-style:italic">Forge gear in the Workshop; equip it in the Wardrobe.</div>';
   $('#equipv').innerHTML=h;
 }
 function updateEquip(){
@@ -1091,6 +1093,22 @@ function autoBrewSection(){
     row('qi','Qi Incense','(Meditate Qi)')+row('cb','Combat Elixir','(Combat Power)')+row('ward','Elemental Talisman','(Element Affinity)');
 }
 function modalTabs(list,cur){return '<div class="wsrow">'+list.map(([k,n])=>`<button class="btn${cur===k?' on':''}" data-action="mtab" data-tab="${k}">${n}</button>`).join('')+'</div>';}
+function wardrobeBody(){
+  const sl=M.slot||EQ[S.cfg.workshop].slot,el=M.el||'all',tr=M.tier||0,SL=SLT[sl],ea=el==='all',eln=ea?'All Elements':EL[el].n;
+  let h='<div class="small" style="margin:0 0 6px">Pick a slot, element and tier to browse your gear, then click a piece to equip or unequip it. Every piece you forge is also kept in the Armory, which grants its passive even when it is not equipped.</div>';
+  h+='<div class="wsrow">'+SLOTS.map(x=>`<button class="btn${x.id===sl?' on':''}" data-action="wsslot" data-slot="${x.id}">${x.short}</button>`).join('')+'</div>';
+  h+='<div class="wsrow">'+['all',...ELK].map(x=>`<button class="btn${x===el?' on':''}" data-action="wsel" data-el="${x}">${x==='all'?'All':EL[x].n+' '+EL[x].cn}</button>`).join('')+'</div>';
+  h+='<div class="wsrow"><span class="small">Tier</span>'+[0,1,2,3,4,5,6,7,8,9,10].map(x=>`<button class="btn${x===tr?' on':''}" data-action="wstier" data-tier="${x}">${x?x:'All'}</button>`).join('')+'</div>';
+  h+='<div class="wsrow">'+(ea?ELK:[el]).map(x=>`<button class="btn" data-action="bestset" data-el="${x}">Equip Best ${EL[x].n} Set</button>`).join('')+'</div>';
+  if(!ea&&(sl==='rhand'||sl==='lhand')){const A=ARCH[el];h+=`<div class="small" style="margin:0 0 6px"><b>${sl==='rhand'?A.main:A.off}</b> — ${A.tag}. Match both hands for Weapon Resonance, then +5% counter effectiveness per matching Head/Body/Feet piece.</div>`;}
+  h+=`<h4>Owned — ${SL.name} · ${eln}</h4>`;
+  const owned=EQUIP.filter(e=>e.slot===sl&&S.gear[e.id]!==undefined&&(ea||e.el===el)&&(!tr||e.tier===tr-1));
+  if(!owned.length)h+='<div class="small">Nothing forged for this selection yet. Forge gear from a Task Box (Forge).</div>';
+  else{h+='<div class="mgrid">';owned.forEach(e=>{const on=S.equip[sl]===e.id;h+=opt({title:e.name+' +'+S.gear[e.id],sub:(on?'✓ Equipped (click to unequip) · ':'Click to equip · ')+EL[e.el].n+' · Power '+(e.p*(1+.12*S.gear[e.id])).toFixed(1),sel:on,act:'equip',data:{id:e.id},tip:'equip:'+e.id});});h+='</div>';}
+  h+='<h4>Currently Equipped</h4><div class="mgrid">';
+  SLOTS.forEach(x=>{const id=S.equip[x.id];h+=opt({title:x.name,sub:id?EQ[id].name+' +'+S.gear[id]+' · '+EL[EQ[id].el].n:'Empty',sel:x.id===sl,act:'wsslot',data:{slot:x.id},tip:id?'equip:'+id:''});});
+  return h+'</div>';
+}
 function modalBody(){
   if(!M)return '';
   if(M.type==='box'){
@@ -1148,34 +1166,28 @@ function modalBody(){
       h+=autoBrewSection();
     }else if(a==='workshop'){
       const sl=M.slot||EQ[S.cfg.workshop].slot,el=M.el||EQ[S.cfg.workshop].el,tr=M.tier||0,SL=SLT[sl],ea=el==='all',eln=ea?'All Elements':EL[el].n;
-      h+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">'+SLOTS.map(x=>`<button class="btn${x.id===sl?' on':''}" data-action="wsslot" data-slot="${x.id}">${x.short}</button>`).join('')+'</div>';
+      h+='<div class="wsrow">'+SLOTS.map(x=>`<button class="btn${x.id===sl?' on':''}" data-action="wsslot" data-slot="${x.id}">${x.short}</button>`).join('')+'</div>';
       h+='<div class="wsrow">'+['all',...ELK].map(x=>`<button class="btn${x===el?' on':''}" data-action="wsel" data-el="${x}">${x==='all'?'All':EL[x].n+' '+EL[x].cn}</button>`).join('')+'</div>';
       h+='<div class="wsrow"><span class="small">Tier</span>'+[0,1,2,3,4,5,6,7,8,9,10].map(x=>`<button class="btn${x===tr?' on':''}" data-action="wstier" data-tier="${x}">${x?x:'All'}</button>`).join('')+'</div>';
-      h+='<div class="wsrow">'+(ea?ELK:[el]).map(x=>`<button class="btn" data-action="bestset" data-el="${x}">Equip Best ${EL[x].n} Set</button>`).join('')+'</div>';
-      h+='<div class="wsrow"><button class="btn'+(S.autoForge?' on':'')+'" data-action="autoforge">'+(S.autoForge?'\u2713 ':'')+'Auto-Advance Forge: '+(S.autoForge?'On':'Off')+'</button></div>';
-      if(S.autoForge)h+='<div class="small" style="margin:0 0 6px">When a forged item reaches +'+MAXREFINE+', the Forge task moves to the next unmaxed item you can forge (Tier 1 \u2192 10, then element, then slot).</div>';
+      h+='<div class="wsrow"><button class="btn'+(S.autoForge?' on':'')+'" data-action="autoforge">'+(S.autoForge?'✓ ':'')+'Auto-Advance Forge: '+(S.autoForge?'On':'Off')+'</button></div>';
+      if(S.autoForge)h+='<div class="small" style="margin:0 0 6px">When a forged item reaches +'+MAXREFINE+', the Forge task moves to the next unmaxed item you can forge (Tier 1 → 10, then element, then slot).</div>';
       if(!ea&&(sl==='rhand'||sl==='lhand')){const A=ARCH[el];h+=`<div class="small" style="margin:0 0 6px"><b>${sl==='rhand'?A.main:A.off}</b> — ${A.tag}. Match both hands for Weapon Resonance, then +5% counter effectiveness per matching Head/Body/Feet piece.</div>`;}
-      h+=`<h4>Forge / Refine — ${SL.name} · ${eln} <small style="font-family:var(--sans);color:var(--mut)">(uses ${RESN[SL.res]}; higher tiers need ${ea?'elemental':EL[el].n} cores from stronger monsters)</small></h4><div class="mgrid">`;
+      h+=`<h4>Forge / Refine — ${SL.name} · ${eln} <small style="font-family:var(--sans);color:var(--mut)">(uses ${RESN[SL.res]}; higher tiers need ${ea?'elemental':EL[el].n} cores from stronger monsters). Equip your gear in the Wardrobe.</small></h4><div class="mgrid">`;
       EQUIP.filter(e=>e.slot===sl&&(ea||e.el===el)&&(!tr||e.tier===tr-1)).forEach(e=>{const dis=lvl('workshop')<e.lv;const rf=S.gear[e.id];
         h+=opt({title:e.name+(rf!==undefined?' +'+rf:''),sub:dis?'Requires Workshop Lv '+e.lv:(rf>=MAXREFINE?'Fully refined':'T'+(e.tier+1)+(ea?' · '+EL[e.el].n:'')+' · Power '+e.p+' · '+costNames(forgeCost(e.id),true)),sel:S.cfg.workshop===e.id,dis:dis,act:'setcfg',data:{key:'workshop',val:e.id},tip:'equip:'+e.id});});
-      h+=`</div><h4>Owned — ${SL.name}</h4>`;
-      const owned=EQUIP.filter(e=>e.slot===sl&&S.gear[e.id]!==undefined&&(ea||e.el===el)&&(!tr||e.tier===tr-1));
-      if(!owned.length)h+='<div class="small">Nothing forged for this slot yet.</div>';
-      else{h+='<div class="mgrid">';owned.forEach(e=>{const on=S.equip[sl]===e.id;h+=opt({title:e.name+' +'+S.gear[e.id],sub:(on?'✓ Equipped (click to unequip) · ':'Click to equip · ')+EL[e.el].n+' · Power '+(e.p*(1+.12*S.gear[e.id])).toFixed(1),sel:on,act:'equip',data:{id:e.id},tip:'equip:'+e.id});});h+='</div>';}
-      h+='<h4>Currently Equipped</h4><div class="mgrid">';
-      SLOTS.forEach(x=>{const id=S.equip[x.id];h+=opt({title:x.name,sub:id?EQ[id].name+' +'+S.gear[id]+' · '+EL[EQ[id].el].n:'Empty',sel:x.id===sl,act:'wsslot',data:{slot:x.id},tip:id?'equip:'+id:''});});
       h+='</div>';
     }else if(a==='meditation'){
       h+=`<div style="margin-bottom:6px">Click a Task Box to pick a base task, then its target. Each box runs independently; use || / \u25b6 to pause or resume and \u00d7 to clear one. Boxes: 1 at the start, +1 per level of <b>Void Splitting</b> (needs Library Lv 3; Max Level 5) and +1 at the Early stage of each realm from Qi Gathering to Tribulation Transcendence. Now ${nBoxes()} of ${MAXBOXES} (Void Splitting ${voidBoxes()}/5, Realm ${realmBoxes()}/9).</div>`;
     }
     return h+buildSection(a);
   }
+  if(M.type==='wardrobe')return wardrobeBody();
   if(M.type==='export')return `<div style="margin-bottom:6px">Copy this save string and keep it somewhere safe.</div><textarea id="saveStr" readonly>${exportStr()}</textarea><div style="margin-top:8px"><button class="btn" data-action="copy">Copy to clipboard</button></div>`;
   if(M.type==='import')return `<div style="margin-bottom:6px">Paste a save string below. This replaces your current progress.</div><textarea id="impStr"></textarea><div style="margin-top:8px"><button class="btn" data-action="doimport">Import</button> <span id="impMsg" class="lack"></span></div>`;
   return '';
 }
 function openModal(m){M=m;let title='';
-  if(m.type==='box')title='Task Box '+(m.i+1);else if(m.type==='area')title=AREAS[m.id].name+' '+AREAS[m.id].cn;else if(m.type==='export')title='Export Save';else title='Import Save';
+  if(m.type==='box')title='Task Box '+(m.i+1);else if(m.type==='area')title=AREAS[m.id].name+' '+AREAS[m.id].cn;else if(m.type==='wardrobe')title='Wardrobe';else if(m.type==='export')title='Export Save';else title='Import Save';
   $('#mtitle').textContent=title;$('#modal').classList.remove('hidden');refreshModal();
 }
 function refreshModal(){if(!M)return;const mb=$('#mbody');const st=mb.scrollTop;const real=S.cfg;if(M.type==='area'&&S.boxes[M.box])S.cfg=S.boxes[M.box].cfg;try{mb.innerHTML=modalBody();}finally{S.cfg=real;}mb.scrollTop=st;}
@@ -1291,6 +1303,7 @@ document.addEventListener('click',e=>{
     case 'clear':setBoxTask(+d.i,'idle');break;
     case 'area':openModal({type:'area',id:d.area,box:defBox(d.area)});break;
     case 'closemodal':closeModal();break;
+    case 'wardrobe':openModal({type:'wardrobe'});break;
     case 'tab':{const tabs={inv:'#inv',equip:'#equipv',skills:'#skills'};for(const k in tabs)$(tabs[k]).style.display=d.tab===k?'':'none';}a.parentElement.querySelectorAll('.tab').forEach(t=>t.classList.toggle('sel',t.dataset.tab===d.tab));break;
     case 'settask':{if(MULTI[d.task]){M.base=d.task;M.tab=null;refreshModal();const ss=$('#subsec');if(ss)ss.scrollIntoView({block:'nearest'});}else{setBoxTask(M.i,d.task);closeModal();}break;}
     case 'pick':{const bx=S.boxes[M.i];if(!bx)break;if(d.task==='build')setBoxTask(M.i,'build',d.val);else{setBoxTask(M.i,d.task);bx.cfg[d.key]=d.val;S.cfg[d.key]=d.val;}closeModal();break;}
