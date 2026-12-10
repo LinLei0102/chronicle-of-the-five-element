@@ -80,6 +80,8 @@
   ['Auto-saved <N>:<N>:<N>', '已自动保存 {0}:{1}:{2}'],
   ['Auto-saved', '已自动保存'],
   ['Auto-save failed', '自动保存失败'],
+  ['Click again to confirm', '再点一次确认'],
+  ['Invalid save string — nothing was changed.', '存档串无效 — 未做任何改动。'],
 
   ['Qi needed:', '所需灵气：'],
   ['Also consumes', '另需消耗'],
