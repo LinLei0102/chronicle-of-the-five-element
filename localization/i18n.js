@@ -211,6 +211,8 @@
     if (p && p.closest('script,style,noscript,template,[data-i18n-ui]')) return;
     var t = node.nodeValue;
     if (!t) return;
+    /* 区域卡右上角的繁体副名：中文层里不重复显示（按选择器精确处理，避免误伤同名正文） */
+    if (LANG !== 'en' && p && p.matches && p.matches('.ah > .cn')) { node.nodeValue = ''; return; }
     if (LANG !== 'en' && p && p.closest('#eqsum') && isLatin(t)) {
       var q0 = trimSplit(t);
       var o0 = trEqNode(node, q0[1]);
