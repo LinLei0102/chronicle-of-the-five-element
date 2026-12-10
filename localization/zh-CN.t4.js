@@ -34,6 +34,7 @@
   ['Next level costs: <TERM>.', '下一级消耗：{0}。'],
   ['Next level:', '下一级：'],
   ['<N> <TERM>.', '{0} {1}。'],
+  ['<N> <TERM>,', '{0} {1}、'],
   ['<N> <TERM>', '{0} {1}'],
   ['Level <N> areas must be built before use.', '{0} 级区域需先营建后才能使用。'],
   ['Lv <N> → <N> · <TERM>', '等级 {0} → {1} · {2}'],
