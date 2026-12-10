@@ -3,6 +3,11 @@
 《五行纪》是一个单文件网页修仙放置游戏（原版：<https://github.com/LinLei0102/chronicle-of-the-five-element>）。
 本仓库是它的复刻分支，在**不改动游戏源码**的前提下增加了一层简体中文汉化（运行时覆盖层，路线 O）。
 
+## 在线试玩
+
+- 游戏：<https://linlei0102.github.io/chronicle-of-the-five-element/>（GitHub Pages，直接跑中文层）
+- 终局存档导入页：<https://linlei0102.github.io/chronicle-of-the-five-element/save/import.html>
+
 ## 快速开始
 
 1. 双击或浏览器打开 `index.html`（file:// 直接可跑，无需构建、无需服务器）。
@@ -60,6 +65,14 @@ docs/术语表.md             # 游戏名定译、绝对不译清单、必译统
 
 漏译扫描、英文模式逐字回归、性能与存档导入的实测数据见交付目录的 `reports/验收报告.md`；
 终局存档与免安装导入页在 `save/`（`import.html` 双击即用）。
+
+## 目录（补充）
+
+```
+save/import.html            # 终局存档导引页（可先备份再覆盖，或游戏内粘贴 DAO1 串）
+save/endgame-v0.1.5.json    # 真仙圆满 · 九区域满级 · 遗物 50/50
+save/endgame-v0.1.5.dao1.txt
+```
 
 ## 致谢
 
