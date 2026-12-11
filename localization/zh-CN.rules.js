@@ -39,7 +39,9 @@
     [/^You forge a <b>(.+?)<\/b>\. (.+?) qi hums in the metal\.$/, function (m, a, b) {
       return '你打造了<b>' + t(a) + '</b>。' + t(b) + '之气在金属中低鸣。';
     }],
-    [/^The <b>(.+?)<\/b> is refined to \+(\d+)\.$/, '<b>$1</b>已精炼至 +$2。'],
+    [/^The <b>(.+?)<\/b> is refined to \+(\d+)\.$/, function (m, a, b) {
+      return '<b>' + t(a) + '</b>已精炼至 +' + b + '。';
+    }],
 
     /* ---- 丹药 ---- */
     [/^You swallow a <b>(.+?)<\/b>\. (.+)$/, function (m, a, b) {
@@ -64,7 +66,9 @@
     }],
 
     /* ---- 突破 ---- */
-    [/^Heaven shakes\. You break through into <b>(.+?)<\/b>!$/, '天地震动，你突破至<b>$1</b>！'],
+    [/^Heaven shakes\. You break through into <b>(.+?)<\/b>!$/, function (m, a) {
+      return '天地震动，你突破至<b>' + t(a) + '</b>！';
+    }],
     [/^Your cultivation deepens to the <b>(.+?)<\/b> stage of (.+?)\.$/, function (m, a, b) {
       return '你的修为深入到' + t(b) + '的<b>' + t(a) + '</b>。';
     }],
@@ -75,15 +79,17 @@
     [/^You return from closed-door cultivation\. (\d+) minute\(s\) have passed in the sect\.$/, '你自闭关中醒来。宗门内已过去 $1 分钟。'],
 
     /* ---- 战斗 ---- */
-    [/^Victory over <b>(.+?)<\/b> ×(\d+) \(\+(\d+) spirit stones(.+?)\)\. You were forced to retreat from <b>(.+?)<\/b> ×(\d+)\.$/,
+    [/^Victory over <b>(.+?)<\/b> ×(\d+) \(\+(\d+) spirit stones(.*?)\)\. You were forced to retreat from <b>(.+?)<\/b> ×(\d+)\.$/,
       function (m, a, b, c, d, e, f) {
         return '战胜<b>' + t(a) + '</b> ×' + b + '（+' + c + ' 灵石' + coreNote(d) + '）。你被迫从<b>' + t(e) + '</b>处撤退 ×' + f + '。';
       }],
-    [/^Victory over <b>(.+?)<\/b> ×(\d+) \(\+(\d+) spirit stones(.+?)\)\.$/,
+    [/^Victory over <b>(.+?)<\/b> ×(\d+) \(\+(\d+) spirit stones(.*?)\)\.$/,
       function (m, a, b, c, d) {
         return '战胜<b>' + t(a) + '</b> ×' + b + '（+' + c + ' 灵石' + coreNote(d) + '）。';
       }],
-    [/^You were forced to retreat from <b>(.+?)<\/b> ×(\d+)\.$/, '你被迫从<b>$1</b>处撤退 ×$2。'],
+    [/^You were forced to retreat from <b>(.+?)<\/b> ×(\d+)\.$/, function (m, a, b) {
+      return '你被迫从<b>' + t(a) + '</b>处撤退 ×' + b + '。';
+    }],
 
     /* ---- 装备 ---- */
     [/^You don your best <b>(.+?)<\/b> set \((\d+)\/(\d+) slots\)\. Nothing forged yet for: (.+?) \(left as is\)\.$/,
@@ -98,13 +104,19 @@
     }],
 
     /* ---- 自动锻造 ---- */
-    [/^Auto-Advance Forge: moving on to <b>(.+?)<\/b>\.$/, '自动精炼：转向<b>$1</b>。'],
-    [/^Auto-Advance Forge: another box finished that item\. Moving on to <b>(.+?)<\/b>\.$/, '自动精炼：另一任务栏已完成该物品，转向<b>$1</b>。'],
+    [/^Auto-Advance Forge: moving on to <b>(.+?)<\/b>\.$/, function (m, a) {
+      return '自动精炼：转向<b>' + t(a) + '</b>。';
+    }],
+    [/^Auto-Advance Forge: another box finished that item\. Moving on to <b>(.+?)<\/b>\.$/, function (m, a) {
+      return '自动精炼：另一任务栏已完成该物品，转向<b>' + t(a) + '</b>。';
+    }],
     [/^Auto-Advance Forge: every item your Workshop can forge is now at \+(\d+)\. The forge falls quiet\.$/,
       '自动精炼：工坊能打造的所有物品都已 +$1，炉火归于沉寂。'],
 
     /* ---- 增益消散 ---- */
-    [/^The effect of <b>(.+?)<\/b> fades\.$/, '<b>$1</b>的效力消散了。'],
+    [/^The effect of <b>(.+?)<\/b> fades\.$/, function (m, a) {
+      return '<b>' + t(a) + '</b>的效力消散了。';
+    }],
 
     /* ---- 存档 ---- */
     [/^Progress saved\.$/, '进度已保存。'],
