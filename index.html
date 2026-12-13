@@ -307,7 +307,7 @@ const EQUIP=[];
 SLOTS.forEach(sl=>{ELK.forEach((el,ei)=>{for(let t=0;t<NT;t++){const cost={[sl.res]:Math.ceil(sl.c*Math.pow(1.6,t))};if(t>=1)cost['core_'+el+'_'+t]=t+1;EQUIP.push({id:sl.id+'_'+el+'_'+t,name:TIERP[t]+' '+sl.names[ei],slot:sl.id,el:el,tier:t,p:Math.round(sl.p*Math.pow(3,t)),lv:t+1,cost:cost});}});});
 const EQ=Object.fromEntries(EQUIP.map(e=>[e.id,e]));
 /* ===================== TOOLS (passive collection, v0.1.6) ===================== */
-const TOOL_BASE=.005;
+const TOOL_BASE=.01;
 const TOOLDEFS=[
   {k:'axe',n:"Woodcutter's Axe",el:'wood',res:'wood',c:10,cn:'斧',fx:'Forests (Wood) gather yield & speed'},
   {k:'pick',n:"Miner's Pickaxe",el:'fire',res:'ore',c:10,cn:'鎬',fx:'Desert (Ore) gather yield & speed'},
@@ -610,7 +610,7 @@ function duration(b){
   else if(k==='forge')d=15+3*WK[S.cfg.workshop].tier;
   return Math.max(.5,d/speedMult(k));
 }
-function qiGain(){return 4*Math.pow(1.8,S.step)*(1+bonus('qi')+buffVal('qi')+lb('meditation')+rel('qi')+passives().wood*4);}
+function qiGain(){return 4*Math.pow(1.58,S.step)*(1+bonus('qi')+buffVal('qi')+lb('meditation')+rel('qi')+passives().wood*4);}
 function realmExpMult(){return Math.pow(1.25,Math.floor(S.step/4));}
 function expGain(area){return 6*(1+bonus('exp')+buffVal('exp')+lb(area)+rel('exp')+(area==='library'?tbon('brush'):area==='dojo'?tbon('weights'):0))*realmExpMult();}
 function gatherAmt(){return 3*(1+bonus('gatherYield')+lb('path')+rel('gatherYield')+tbon(GTOOL[S.cfg.path]));}
