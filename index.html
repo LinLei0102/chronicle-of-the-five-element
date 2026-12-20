@@ -91,6 +91,7 @@ h2{margin:0 0 6px;font-size:17px;font-weight:600;border-bottom:1px solid var(--l
 .mopt:hover:not(.dis){background:var(--hl);border-color:var(--gold)}
 .mopt.sel{border-color:var(--jade);box-shadow:inset 0 0 0 1px var(--jade)}
 .mopt.dis{opacity:.45;cursor:not-allowed}
+.mopt.ref,.mopt.ref.dis{cursor:default}.mopt.ref:hover{background:var(--card);border-color:var(--line)}
 .mopt b{font-family:var(--serif);font-size:16px;display:block}
 .mopt small{display:block;color:var(--mut);font-size:11.5px;margin-top:1px}
 .mopt .mb{height:5px;background:var(--bar);margin-top:4px}.mopt .mb i{display:block;height:100%;background:var(--gold)}
@@ -136,6 +137,10 @@ body.dark .tbox:not([data-elem]) .fill{background:rgba(225,218,206,.11);box-shad
 .tbox.paused:not([data-elem]) .fill{opacity:.5}
 .btn.wardbtn{display:block;width:100%;margin:0 0 10px;padding:12px 10px;font-size:20px;font-weight:700;letter-spacing:.5px;border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
 .btn.wardbtn:hover:not(:disabled){background:var(--hl)}
+.arow .tl{width:15px;font-family:var(--serif);font-size:13px;text-align:center;color:var(--gold);cursor:help}
+.ac.max{box-shadow:inset 0 0 0 1px var(--gold)}
+.ac.neu.own{background:var(--mut);border-color:var(--mut)}
+.ac.neu.max{background:var(--gold);border-color:var(--gold);color:#2b2520;font-weight:700}
 </style>
 <header>
   <div class="logo">Chronicle of the Five Elements<span>五行</span></div>
@@ -160,7 +165,7 @@ body.dark .tbox:not([data-elem]) .fill{background:rgba(225,218,206,.11);box-shad
       <div id="skills" style="display:none"></div>
     </section>
     <section class="panel"><h2>Active Effects</h2><div id="effects"></div></section>
-    <section class="panel" id="rbot"><div class="tabs"><button class="tab sel" data-action="rtab" data-tab="rel">Relic Shelf</button><button class="tab" data-action="rtab" data-tab="arm">Armory</button></div><div id="relics"></div><div id="armory" style="display:none"></div></section>
+    <section class="panel" id="rbot"><div class="tabs"><button class="tab sel" data-action="rtab" data-tab="rel">Relic Shelf</button><button class="tab" data-action="rtab" data-tab="arm">Armory</button><button class="tab" data-action="rtab" data-tab="tool">Tools</button></div><div id="relics"></div><div id="armory" style="display:none"></div><div id="toolv" style="display:none"></div></section>
     
   </aside>
   <main id="center">
@@ -184,7 +189,7 @@ body.dark .tbox:not([data-elem]) .fill{background:rgba(225,218,206,.11);box-shad
 'use strict';
 /* ===================== DATA ===================== */
 const SAVE_KEY='dao_of_the_sect_v1';
-const GAME_VERSION = 'v0.1.5';
+const GAME_VERSION = 'v0.1.7';
 const SAVE_VERSION = 2;
 const MAXSTEP=40, MAXLV=10, NT=10;
 const EL={
@@ -221,7 +226,7 @@ const TASKS={
   build:{name:'Build',area:null,base:15,desc:'Upgrade a Main Area by one level. Level 0 areas must be built before use.'},
   fight:{name:'Fight',area:'gate',base:0,desc:'Idle-battle the monster selected for this Task Box. Drops Spirit Stones and Tier-matching Monster Cores (never Qi or Skill EXP).'},
   tend:{name:'Tend',area:'garden',base:12,desc:'Grow the selected herb in the Garden.'},
-  forge:{name:'Forge',area:'workshop',base:15,desc:'Forge or refine the selected equipment in the Workshop.'},
+  forge:{name:'Forge',area:'workshop',base:15,desc:'Forge or refine the selected equipment or Tool in the Workshop.'},
   brew:{name:'Transmute',area:'grotto',base:15,desc:'Transmute the selected pill, elixir or talisman in the Grotto.'},
   idle:{name:'Empty',area:null,base:0,desc:'This Task Box is empty.'}
 };
@@ -302,6 +307,27 @@ const TIERP=['Crude','Sturdy','Fine','Spirit','Jade','Celestial','Void','Primal'
 const EQUIP=[];
 SLOTS.forEach(sl=>{ELK.forEach((el,ei)=>{for(let t=0;t<NT;t++){const cost={[sl.res]:Math.ceil(sl.c*Math.pow(1.6,t))};if(t>=1)cost['core_'+el+'_'+t]=t+1;EQUIP.push({id:sl.id+'_'+el+'_'+t,name:TIERP[t]+' '+sl.names[ei],slot:sl.id,el:el,tier:t,p:Math.round(sl.p*Math.pow(3,t)),lv:t+1,cost:cost});}});});
 const EQ=Object.fromEntries(EQUIP.map(e=>[e.id,e]));
+/* ===================== TOOLS (passive collection, v0.1.6) ===================== */
+const TOOL_BASE=.01;
+const TOOLDEFS=[
+  {k:'axe',n:"Woodcutter's Axe",el:'wood',res:'wood',c:10,cn:'斧',fx:'Forests (Wood) gather yield & speed'},
+  {k:'pick',n:"Miner's Pickaxe",el:'fire',res:'ore',c:10,cn:'鎬',fx:'Desert (Ore) gather yield & speed'},
+  {k:'chisel',n:'Quarry Chisel',el:'earth',res:'stone',c:10,cn:'鑿',fx:'Mountains (Stone) gather yield & speed'},
+  {k:'knife',n:'Skinning Knife',el:'metal',res:'leather',c:10,cn:'刀',fx:'Plains (Leather) gather yield & speed'},
+  {k:'rod',n:'Spirit Fishing Rod',el:'water',res:'fish',c:10,cn:'竿',fx:'Ocean (Fish) gather yield & speed'},
+  {k:'sickle',n:"Herbalist's Sickle",el:'wood',res:'ore',c:10,cn:'镰',fx:'Garden (Herb) yield & Tend speed'},
+  {k:'brush',n:'Spirit Brush',el:'neutral',res:'wood',c:10,cn:'筆',fx:'Library (Study) Skill EXP gain'},
+  {k:'weights',n:'Tempering Weights',el:'neutral',res:'stone',c:10,cn:'錘',fx:'Dojo (Practice) Skill EXP gain'}
+];
+const TKEYS=TOOLDEFS.map(d=>d.k),GTOOL={wood:'axe',fire:'pick',earth:'chisel',metal:'knife',water:'rod'};
+const TOOLS=[],TQ={};
+TOOLDEFS.forEach(d=>{for(let t=0;t<NT;t++){const cost={[d.res]:Math.ceil(d.c*Math.pow(1.6,t))};if(t>=1)cost[d.el==='neutral'?'tcore_'+t:'core_'+d.el+'_'+t]=t+1;const o={id:'tool_'+d.k+'_'+t,tool:true,tk:d.k,slot:'tools',el:d.el,tier:t,name:TIERP[t]+' '+d.n,lv:t+1,cost:cost,def:d};TOOLS.push(o);TQ[o.id]=o;}});
+const WK=Object.assign({},EQ,TQ);
+let TC=null,toolHtml='';
+function gearLv(id){const it=WK[id];return it&&it.tool?S.tools[id]:S.gear[id];}
+function toolVal(it){return TOOL_BASE*(it.tier+1)*(1+.25*(S.tools[it.id]||0));}
+function toolX(){if(TC)return TC;const o={};for(const it of TOOLS)if(S.tools[it.id]!==undefined)o[it.tk]=(o[it.tk]||0)+toolVal(it);return TC=o;}
+function tbon(k){return toolX()[k]||0;}
 const MAXREFINE=10;
 const MONS=[];
 (function(){
@@ -386,6 +412,19 @@ function bossRelicHtml(){
     h+='<div class="brt" data-tip="bres:'+t+'"><span class="tn">T'+(t+1)+'</span>'+rs.map(r=>'<span class="brc el-'+r.el+(S.brelics[r.id]?' own':'')+'" data-tip="brelic:'+r.id+'">'+EL[r.el].cn+'</span>').join('')+'<span class="bct">'+(c===5?'★':c+'/5')+'</span></div>';}
   return h;
 }
+function updateTools(){
+  const el=$('#toolv');if(!el||el.style.display==='none')return;
+  let crafted=0,refl=0;for(const id in S.tools)if(TQ[id]){crafted++;refl+=S.tools[id];}
+  let h='<div class="small" style="margin:0 0 4px">Crafted <b>'+crafted+'/80</b> · Refine levels <b>'+refl+'/800</b>. Forge Tools in the Workshop. Every Tool works passively and stacks across tiers (+25% of its base per refine level).</div>';
+  h+='<div class="cat">Total Tool Bonuses</div>';
+  TOOLDEFS.forEach(d=>{h+='<div class="eff"'+(d.el!=='neutral'?' data-elem="'+d.el+'"':'')+' data-tip="toolsum:'+d.k+'"><span>'+d.n+'</span><span class="mono">+'+pf(tbon(d.k))+'%</span></div>';});
+  h+='<div class="arow" style="margin-top:6px"><span class="tl"></span>'+Array.from({length:NT},(_,t)=>'<span class="ach">'+(t+1)+'</span>').join('')+'</div>';
+  TOOLDEFS.forEach(d=>{const neu=d.el==='neutral';
+    h+='<div class="arow"><span class="tl" style="color:'+(neu?'var(--gold)':'var(--c-'+d.el+')')+'" data-tip="toolsum:'+d.k+'">'+d.cn+'</span>';
+    for(let t=0;t<NT;t++){const id='tool_'+d.k+'_'+t,g=S.tools[id];h+='<span class="ac '+(neu?'neu':'el-'+d.el)+(g===undefined?'':g>=MAXREFINE?' own max':' own')+'" data-tip="tool:'+id+'">'+(g===undefined?'':g)+'</span>';}
+    h+='</div>';});
+  if(h===toolHtml)return;toolHtml=h;el.innerHTML=h;
+}
 let armHtml='';
 function updateArmory(){
   const el=$('#armory');if(!el||el.style.display==='none')return;
@@ -409,7 +448,7 @@ function newState(){
   COREK.forEach(k=>res[k]=0);for(let i=0;i<NT;i++)res['bt'+i]=0;
   const skills={};SKILLS.forEach(s=>skills[s.id]={lv:0,exp:0});
   const areas={};for(const a in AREAS)areas[a]=0;areas.meditation=1;areas.path=1;
-  return {v:SAVE_VERSION,res,step:0,areas,skills,boxes:[newBox()],cfg:{...DEFCFG},gear:{},equip:{rhand:null,lhand:null,head:null,body:null,feet:null},buffs:{},brelics:{},log:[],dark:false,saved:Date.now(),seen:{},autoForge:false,autoCook:{foodBox:-1,foodId:'food0',drinkBox:-1,drinkId:'drink0'},autoBrew:{qiBox:-1,qiId:'qiI0',cbBox:-1,cbId:'cbE0',wardBox:-1,wardId:'pill_wood'}};
+  return {v:SAVE_VERSION,res,step:0,areas,skills,boxes:[newBox()],cfg:{...DEFCFG},gear:{},tools:{},equip:{rhand:null,lhand:null,head:null,body:null,feet:null},buffs:{},brelics:{},log:[],dark:false,saved:Date.now(),seen:{},autoForge:false,autoCook:{foodBox:-1,foodId:'',drinkBox:-1,drinkId:''},autoBrew:{qiBox:-1,qiId:'',cbBox:-1,cbId:'',wardBox:-1,wardId:''},studyFocus:[],practiceFocus:[],autoFightBox:-1};
 }
 function newBox(){return {task:'meditate',prog:0,paid:null,paused:false,target:'path',stat:'',dur:5,cfg:{...DEFCFG}};}
 let S=newState();
@@ -446,7 +485,7 @@ function needsPill(){return S.step<MAXSTEP;}
 function btReq(s){if(s<=0)return {tier:0,n:1};const N=Math.floor((s-1)/4)+1,st=(s-1)%4;return st===0?{tier:N-1,n:2*N}:st===1?{tier:N-1,n:3*N}:st===2?{tier:N-1,n:5*N}:{tier:N,n:N+1};}
 function btN(){return btReq(S.step).n;}
 function btIdx(){return btReq(S.step).tier;}
-function craftDisc(){return Math.min(.5,bonus('craftCost'));}
+function craftDisc(){return Math.min(.75,bonus('craftCost')+nc('fire')*CK.fire.cost);}
 function discount(c){if(!c)return c;const o={},d=craftDisc();for(const k in c)o[k]=Math.max(1,Math.ceil(c[k]*(1-d)));return o;}
 function costNames(c,html){return Object.entries(c).map(([k,v])=>{const s=fmt(v)+' '+RESN[k];return html&&getRes(k)<v?`<span class="lack">${s}</span>`:s;}).join(', ');}
 function canAfford(c){for(const k in c)if(getRes(k)<c[k])return false;return true;}
@@ -465,64 +504,77 @@ function logOnce(k,msg,cls){if(S.seen[k])return;S.seen[k]=1;addLog(msg,cls);}
 
 /* ===================== MECHANICS ===================== */
 const ARCH={
-  wood:{main:'Staff',off:'Gourd',tag:'Balanced Power and bonus Qi per Meditate'},
-  fire:{main:'Gauntlets',off:'Seal',tag:'Peak Attack Power and Fight Speed, at the cost of Defense'},
-  earth:{main:'War Hammer',off:'Bell',tag:'Peak Defense and resistance to Realm Suppression'},
-  metal:{main:'Straight Sword',off:'Mirror',tag:'High Precision (Success Rate) and bonus Spirit Stone / Core drops'},
-  water:{main:'Rope-Dart',off:'Comb',tag:'Smooths variance: higher minimum Success Rate and steadier Fight Timer'}
+  wood:{main:'Staff',off:'Gourd',tag:'1/2: balanced Power, Success, Fight Speed and drops. 2/2: bonus Qi per Meditate'},
+  fire:{main:'Gauntlets',off:'Seal',tag:'1/2: Power. 2/2: Forge speed and craft/forge cost reduction'},
+  earth:{main:'War Hammer',off:'Bell',tag:'1/2: Success Rate. 2/2: Practice EXP'},
+  metal:{main:'Straight Sword',off:'Mirror',tag:'1/2: Fight Speed. 2/2: Gather and Tend yield'},
+  water:{main:'Rope-Dart',off:'Comb',tag:'1/2: Spirit Stone and Core drops. 2/2: Study EXP'}
 };
+/* v0.1.7 weapon passive coefficients (per unit of weapon strength s). 1st = combat (1/2), 2nd = non-combat (2/2) */
+const CK={
+  wood:{pow:.10,succ:3,spd:.50,drop:.50,qi:4},
+  fire:{pow:3,forge:1.5,cost:.30},
+  earth:{succ:60,exp:2},
+  metal:{spd:3,yield:2},
+  water:{drop:2.5,exp:2}
+};
+const CURVE=1.6,POWK=0.5,TIERADJ=1.09;
+function fightBase(t){return 5+1.65*t;}
 function itemS(it){return .05*(1+.5*it.tier)*(1+.05*(S.gear[it.id]||0));}
 function passives(){const P={wood:0,fire:0,earth:0,metal:0,water:0};for(const sl of ['rhand','lhand']){const id=S.equip[sl];if(id&&EQ[id]&&S.gear[id]!==undefined)P[EQ[id].el]+=itemS(EQ[id]);}return P;}
-function resonance(){const a=S.equip.rhand,b=S.equip.lhand;if(a&&b&&EQ[a]&&EQ[b]&&S.gear[a]!==undefined&&S.gear[b]!==undefined&&EQ[a].el===EQ[b].el)return EQ[a].el;return null;}
-function resExtra(){const r=resonance();if(!r)return 0;let n=0;for(const sl of ['head','body','feet']){const id=S.equip[sl];if(id&&EQ[id]&&S.gear[id]!==undefined&&EQ[id].el===r)n++;}return n;}
-function newJit(){const P=passives();const v=.3*(1-Math.min(.9,P.water*4));return 1+(Math.random()*2-1)*v;}
+function wcount(el){let n=0;for(const sl of ['rhand','lhand']){const id=S.equip[sl];if(id&&EQ[id]&&S.gear[id]!==undefined&&EQ[id].el===el)n++;}return n;}
+function nc(el){return wcount(el)>=2?passives()[el]:0;}
+function weaponRes(){const a=S.equip.rhand,b=S.equip.lhand;if(a&&b&&EQ[a]&&EQ[b]&&S.gear[a]!==undefined&&S.gear[b]!==undefined&&EQ[a].el===EQ[b].el)return EQ[a].el;return null;}
+function armorRes(){const ids=['head','body','feet'].map(sl=>S.equip[sl]);if(!ids.every(id=>id&&EQ[id]&&S.gear[id]!==undefined))return null;const e=EQ[ids[0]].el;return ids.every(id=>EQ[id].el===e)?e:null;}
+function resonance(){return weaponRes()||armorRes();}
+function counterBonus(){return .25+(weaponRes()?.10:0)+(armorRes()?.15:0);}
+function newJit(){return 1+(Math.random()*2-1)*.3;}
 function passiveList(el,s){
-  const f=x=>(x*100).toFixed(1).replace(/\.0$/,'');
+  const f=x=>(x*100).toFixed(1).replace(/\.0$/,''),K=CK[el];
   switch(el){
-    case 'wood':return ['+'+f(s)+'% Power (balanced)','+'+f(s*4)+'% Qi per Meditate'];
-    case 'fire':return ['+'+f(s*1.8)+'% Power (Attack)','+'+f(s*1.5)+'% Fight speed','-'+(s*25).toFixed(1)+' success pts (lower Defense)'];
-    case 'earth':return ['+'+f(s*.5)+'% Power','+'+(s*80).toFixed(1)+' success pts (Defense)','Resists '+f(Math.min(.9,s*4))+'% of Realm Suppression'];
-    case 'metal':return ['+'+(s*50).toFixed(1)+' success pts (Precision)','+'+f(s*2)+'% Spirit Stone / Core drops'];
-    case 'water':return ['Success floor '+Math.min(35,5+s*100).toFixed(0)+'%','Timer variance -'+f(Math.min(.9,s*4))+'%'];
-  }return [];
+    case 'wood':return {c:['+'+f(s*K.pow)+'% Power','+'+(s*K.succ).toFixed(1)+' success pts','+'+f(s*K.spd)+'% Fight speed','+'+f(s*K.drop)+'% Spirit Stone / Core drops'],n:['+'+f(s*K.qi)+'% Qi per Meditate']};
+    case 'fire':return {c:['+'+f(s*K.pow)+'% Power'],n:['+'+f(s*K.forge)+'% Forge speed','-'+f(Math.min(.75,s*K.cost))+'% Crafting & Forge resource cost (total cap 75% with skills)']};
+    case 'earth':return {c:['+'+(s*K.succ).toFixed(1)+' success pts'],n:['+'+f(s*K.exp)+'% Practice EXP (Dojo)']};
+    case 'metal':return {c:['+'+f(s*K.spd)+'% Fight speed'],n:['+'+f(s*K.yield)+'% Gather & Tend yield']};
+    case 'water':return {c:['+'+f(s*K.drop)+'% Spirit Stone / Core drops'],n:['+'+f(s*K.exp)+'% Study EXP (Library)']};
+  }return {c:[],n:[]};
 }
 function passiveTip(e){
   if(e.slot!=='rhand'&&e.slot!=='lhand')return '';
-  const a=ARCH[e.el];
-  return ln('<b>'+(e.slot==='rhand'?a.main:a.off)+'</b> passive (per piece, stacks):')+passiveList(e.el,itemS(e)).map(x=>ln('• '+x)).join('')+ln('Main + Off Hand of the same element: <b>Weapon Resonance</b>. Grants +5% counter effectiveness per extra matching armor piece (Head, Body, Feet). Now: <b>'+resExtra()+'/3</b> matching armor'+(resonance()?', counter bonus <b>+'+Math.round((.25+.05*resExtra())*100)+'%</b>':'')+'.');
+  const a=ARCH[e.el],pl=passiveList(e.el,itemS(e));
+  return ln('<b>'+(e.slot==='rhand'?a.main:a.off)+'</b> passive (per piece, stacks):')+ln('<b>1st · Combat</b> (1/2 matching weapons):')+pl.c.map(x=>ln('• '+x)).join('')+ln('<b>2nd · Non-Combat</b> (2/2: Main Hand and Off Hand of this element):')+pl.n.map(x=>ln('• '+x)).join('')+ln('Matching weapons now: <b>'+wcount(e.el)+'/2</b>.')+ln('Weapon Resonance (both hands match): +10% counter. Armor Resonance (Head, Body and Feet match): +15% counter. Now: weapons '+(weaponRes()?'<b>'+EL[weaponRes()].n+'</b>':'none')+', armor '+(armorRes()?'<b>'+EL[armorRes()].n+'</b>':'none')+'.');
 }
-function passiveBrief(e,s){return passiveList(e,s).join(', ');}
+function passiveBrief(e,s,w){const l=passiveList(e,s);return l.c.concat(w>=2?l.n:[]).join(', ');}
 function playerPower(){
   const base=10*Math.pow(1.32,S.step)*(1+bonus('attack')+bonus('defense')+rel('defense')+rel('attack'));
   let gear=0;for(const sl of SLOTK){const id=S.equip[sl];if(id&&S.gear[id]!==undefined)gear+=EQ[id].p*(1+.12*S.gear[id]);}
-  const P=passives();return (base+gear)*(1+buffVal('power')+P.wood+P.fire*1.8+P.earth*.5);
+  const P=passives();return (base+gear)*(1+buffVal('power')+P.wood*CK.wood.pow+P.fire*CK.fire.pow);
 }
 function myElements(){const s=new Set();for(const sl of SLOTK){const id=S.equip[sl];if(id&&S.gear[id]!==undefined)s.add(EQ[id].el);}const b=S.buffs.elem;if(b&&b.rem>0)s.add(b.el);return s;}
 function fightStats(m){
-  const P=passives(),rs=resonance();
+  const P=passives();
   const power=playerPower();const ratio=power/m.power;
   const counter=[...myElements()].some(e=>EL[e].counters===m.el);
-  const cb=.25+.05*resExtra();
-  const rp=Math.pow(ratio,1.5);
-  let success=rp/(rp+1)*100+bonus('success')*100+P.metal*50+P.earth*80-P.fire*25;
-  const supp=(ratio<1?(1-ratio)*15:0)*(1-Math.min(.9,P.earth*4));
+  const cb=counterBonus();
+  const rp=Math.pow(ratio*POWK*Math.pow(TIERADJ,m.tier),CURVE);
+  let success=rp/(rp+1)*100+bonus('success')*100+P.wood*CK.wood.succ+P.earth*CK.earth.succ;
+  const supp=(ratio<1?(1-ratio)*15:0);
   success-=supp;
   if(counter)success*=1+cb;
-  const floor=P.water>0?Math.min(35,5+P.water*100):1;
-  success=clamp(success,floor,99);
-  const sp=1+bonus('fightSpeed')+buffVal('speed')+lb('gate')+P.fire*1.5+(counter?cb:0)+rel('fightSpeed');
-  const time=clamp(15/Math.max(.5,ratio)/sp,1,15);
-  const varAmt=.3*(1-Math.min(.9,P.water*4));
-  return {power,ratio,success,time,counter,cb,res:rs,supp,varAmt,floor};
+  success=clamp(success,1,99);
+  const sp=1+bonus('fightSpeed')+buffVal('speed')+lb('gate')+P.wood*CK.wood.spd+P.metal*CK.metal.spd+(counter?cb:0)+rel('fightSpeed');
+  const bt=fightBase(m.tier);
+  const time=clamp(bt/clamp(ratio,.5,2)/sp,1,bt*2);
+  return {power,ratio,success,time,counter,cb,res:weaponRes()||armorRes(),supp,varAmt:.3,floor:1};
 }
 function speedMult(k){
   let m=1+buffVal('speed');
-  if(k==='gather')m+=bonus('gatherSpeed');
+  if(k==='gather')m+=bonus('gatherSpeed')+tbon(GTOOL[S.cfg.path]);
   else if(k==='build')m+=bonus('buildSpeed');
   else if(k==='cook')m+=bonus('craftSpeed')+lb('house')+rel('craft');
-  else if(k==='forge')m+=bonus('craftSpeed')+bonus('forgeSpeed')+lb('workshop')+rel('craft');
+  else if(k==='forge')m+=bonus('craftSpeed')+bonus('forgeSpeed')+lb('workshop')+rel('craft')+nc('fire')*CK.fire.forge;
   else if(k==='brew')m+=bonus('craftSpeed')+lb('grotto')+rel('craft');
-  else if(k==='tend')m+=bonus('tendSpeed');
+  else if(k==='tend')m+=bonus('tendSpeed')+tbon('sickle');
   return m;
 }
 function buildCost(a){
@@ -534,8 +586,8 @@ function buildCost(a){
   return c;
 }
 function forgeCost(id){
-  const it=EQ[id],r=(S.gear[id]===undefined?-1:S.gear[id])+1,c={};
-  for(const k in it.cost){if(k.startsWith('core_')){if(r===0)c[k]=it.cost[k];}else c[k]=Math.ceil(it.cost[k]*Math.pow(1.35,r));}
+  const it=WK[id],r=(gearLv(id)===undefined?-1:gearLv(id))+1,c={};
+  for(const k in it.cost){if(k.startsWith('core_')||k.startsWith('tcore_')){if(r===0)c[k]=it.cost[k];}else c[k]=Math.ceil(it.cost[k]*Math.pow(1.35,r));}
   if(r>=1)c.stones=3*r;
   return discount(c);
 }
@@ -558,45 +610,80 @@ function check(b){
     case 'fight':{const m=MON[S.cfg.gate];if(lvl('gate')<m.gate)return {ok:false,reason:'Gate Lv '+m.gate};break;}
     case 'cook':{const r=FD[S.cfg.house];if(lvl('house')<r.lv)return {ok:false,reason:'House Lv '+r.lv};break;}
     case 'brew':{const r=PL[S.cfg.grotto];if(lvl('grotto')<r.lv)return {ok:false,reason:'Grotto Lv '+r.lv};break;}
-    case 'forge':{const it=EQ[S.cfg.workshop];if(lvl('workshop')<it.lv)return {ok:false,reason:'Workshop Lv '+it.lv};if(S.gear[it.id]>=MAXREFINE)return {ok:false,reason:'Fully refined'};break;}
+    case 'forge':{const it=WK[S.cfg.workshop];if(lvl('workshop')<it.lv)return {ok:false,reason:'Workshop Lv '+it.lv};if(gearLv(it.id)>=MAXREFINE)return {ok:false,reason:'Fully refined'};break;}
   }
   return {ok:true};
 }
 function duration(b){
   const k=b.task;let d=TASKS[k].base;
-  if(k==='fight')return clamp(fightStats(MON[S.cfg.gate]).time*(b.jit||1),1,15);
+  if(k==='fight')return clamp(fightStats(MON[S.cfg.gate]).time*(b.jit||1),1,60);
   if(k==='build')d=15*Math.pow(1.18,lvl(b.target));
   else if(k==='cook')d=FD[S.cfg.house].t;
   else if(k==='brew')d=PL[S.cfg.grotto].t;
   else if(k==='tend')d=HB[S.cfg.garden].t;
-  else if(k==='forge')d=15+3*EQ[S.cfg.workshop].tier;
-  return Math.max(.5,d/speedMult(k));
+  else if(k==='forge')d=15+3*WK[S.cfg.workshop].tier;
+  return Math.max(1,d/speedMult(k));
 }
-function qiGain(){return 4*Math.pow(1.8,S.step)*(1+bonus('qi')+buffVal('qi')+lb('meditation')+rel('qi')+passives().wood*4);}
+function qiGain(){return 4*Math.pow(1.58,S.step)*(1+bonus('qi')+buffVal('qi')+lb('meditation')+rel('qi')+nc('wood')*CK.wood.qi);}
 function realmExpMult(){return Math.pow(1.25,Math.floor(S.step/4));}
-function expGain(area){return 6*(1+bonus('exp')+buffVal('exp')+lb(area)+rel('exp'))*realmExpMult();}
-function gatherAmt(){return 3*(1+bonus('gatherYield')+lb('path')+rel('gatherYield'));}
+function expGain(area){return 6*(1+bonus('exp')+buffVal('exp')+lb(area)+rel('exp')+(area==='library'?tbon('brush')+nc('water')*CK.water.exp:area==='dojo'?tbon('weights')+nc('earth')*CK.earth.exp:0))*realmExpMult();}
+function tendMult(){return 1+tbon('sickle')+lb('garden')+rel('herb')+nc('metal')*CK.metal.yield;}
+function gatherAmt(){return 3*(1+bonus('gatherYield')+lb('path')+rel('gatherYield')+tbon(GTOOL[S.cfg.path])+nc('metal')*CK.metal.yield);}
 function addSkillExp(id,n){
-  if(SK[id].libLv&&lvl('library')<SK[id].libLv)return;
-  const s=S.skills[id],mx=skillMax(id);if(s.lv>=mx)return;
+  if(SK[id].libLv&&lvl('library')<SK[id].libLv)return null;
+  const s=S.skills[id],mx=skillMax(id);if(s.lv>=mx)return null;
+  const l0=s.lv;
   s.exp+=n;
   while(s.lv<mx&&s.exp>=skillNeed(id)){s.exp-=skillNeed(id);s.lv++;addLog(`Your <b>${SK[id].name}</b> reaches level ${s.lv}.`,'gold');D.grid=true;if(id==='voidSplit'){ensureBoxes();addLog('Your mind divides. A new Task Box awakens in the Meditation Area ('+nBoxes()+'/'+MAXBOXES+').','jade');}}
   if(s.lv>=mx)s.exp=0;
+  return {leveled:s.lv>l0,maxed:s.lv>=mx};
+}
+function skillOpen(id){const k=SK[id];return !!k&&!(k.libLv&&lvl('library')<k.libLv)&&S.skills[id].lv<skillMax(id);}
+function pickNextSkill(ty,curId,mode){
+  const foc=(ty==='mental'?S.studyFocus:S.practiceFocus).filter(id=>SK[id]&&SK[id].type===ty);
+  const cl=S.skills[curId].lv;
+  const cand=ids=>ids.filter(id=>id!==curId&&skillOpen(id)&&(mode==='max'||S.skills[id].lv<cl)).sort((a,b)=>S.skills[a].lv-S.skills[b].lv)[0]||null;
+  if(foc.some(skillOpen))return cand(foc);
+  return cand(SKILLS.filter(k=>k.type===ty).map(k=>k.id));
+}
+function focusPrefer(b){
+  const key=b.task==='study'?'library':'dojo',ty=b.task==='study'?'mental':'physical',cur=b.cfg[key];
+  const foc=(ty==='mental'?S.studyFocus:S.practiceFocus).filter(skillOpen);
+  if(!foc.length||foc.includes(cur))return;
+  const nx=foc.sort((x,y)=>S.skills[x].lv-S.skills[y].lv)[0];
+  b.cfg[key]=nx;D.grid=true;
+  addLog('Focus: Task Box turns to <b>'+SK[nx].name+'</b>.','jade');
+}
+function rotateSkill(b,mode){
+  const task=b.task,key=task==='study'?'library':'dojo',ty=task==='study'?'mental':'physical';
+  const cur=b.cfg[key],nx=pickNextSkill(ty,cur,mode);
+  if(!nx)return;
+  const list=[b];
+  if(mode==='max')boxList().forEach(o=>{if(o!==b&&o.task===task&&o.cfg[key]===cur)list.push(o);});
+  list.forEach(o=>{o.cfg[key]=nx;});
+  if(mode==='max')S.boxes.forEach(o=>{if(o.savedTask&&o.savedTask.task===task&&o.savedTask.cfg&&o.savedTask.cfg[key]===cur)o.savedTask.cfg[key]=nx;});
+  addLog('Auto-rotation: '+(mode==='max'?'<b>'+SK[cur].name+'</b> is mastered. ':'')+(list.length>1?list.length+' Task Boxes turn':'Your attention turns')+' to <b>'+SK[nx].name+'</b>.','jade');
+  D.grid=true;
 }
 function ensureBoxes(){const n=nBoxes();while(S.boxes.length<n)S.boxes.push(newBox());D.grid=true;}
 function complete(b){
   switch(b.task){
     case 'meditate':gain('qi',qiGain());break;
-    case 'study':addSkillExp(S.cfg.library,expGain('library'));break;
-    case 'practice':addSkillExp(S.cfg.dojo,expGain('dojo'));break;
+    case 'study':{const r=addSkillExp(S.cfg.library,expGain('library'));if(r&&(r.maxed||r.leveled))rotateSkill(b,r.maxed?'max':'lvl');break;}
+    case 'practice':{const r=addSkillExp(S.cfg.dojo,expGain('dojo'));if(r&&(r.maxed||r.leveled))rotateSkill(b,r.maxed?'max':'lvl');break;}
     case 'gather':{const e=S.cfg.path;gain(EL[e].res,rr(gatherAmt()));logOnce('g_'+e,`You return from the ${EL[e].area} with an armful of ${RESN[EL[e].res].toLowerCase()}.`);break;}
     case 'cook':{const r=FD[S.cfg.house];S.buffs[r.buff]={rem:r.dur,val:r.val};addLog(r.kind==='drink'?`You drain a cup of <b>${r.name}</b>. ${r.flavor}`:`You finish a plate of <b>${r.name}</b>. ${r.flavor}`,'jade');
       if(b.autoCooking){if(b.savedTask)restoreAutoCook(b);else b.autoCooking=null;}
       break;}
     case 'build':{const a=b.target;S.areas[a]++;D.grid=true;if(S.areas[a]===1)addLog(AREAS[a].unlock,'gold');else addLog(`The <b>${areaName(a)}</b> is raised to level ${S.areas[a]}.`,'gold');break;}
-    case 'fight':fightDone(MON[S.cfg.gate]);break;
-    case 'tend':{const h=HB[S.cfg.garden];gain('herbs',rr(h.y*(1+lb('garden')+rel('herb'))));logOnce('h_'+h.id,`Your first <b>${h.name}</b> is ready for harvest. ${h.flavor}`,'jade');break;}
-    case 'forge':{const id=S.cfg.workshop,it=EQ[id];const first=S.gear[id]===undefined;S.gear[id]=first?0:S.gear[id]+1;RC=null;if(first)addLog('The <b>'+it.name+'</b> is enshrined in the Armory (+'+pf(armVal(it))+'% '+STATN[ARM[it.slot][it.el]]+').','jade');
+    case 'fight':fightDone(MON[S.cfg.gate]);coreHunt(b);break;
+    case 'tend':{const h=HB[S.cfg.garden];gain('herbs',rr(h.y*(tendMult())));logOnce('h_'+h.id,`Your first <b>${h.name}</b> is ready for harvest. ${h.flavor}`,'jade');break;}
+    case 'forge':{const id=S.cfg.workshop,it=WK[id];
+      if(it.tool){const f0=S.tools[id]===undefined;S.tools[id]=f0?0:S.tools[id]+1;TC=null;
+        addLog(f0?'You forge a <b>'+it.name+'</b>. It will serve the sect quietly (+'+pf(toolVal(it))+'%: '+it.def.fx+').':'The <b>'+it.name+'</b> is refined to +'+S.tools[id]+' (+'+pf(toolVal(it))+'%).','gold');
+        if(S.autoForge&&S.tools[id]>=MAXREFINE)autoAdvanceForge(b,id);
+        if(M)refreshModal();break;}
+      const first=S.gear[id]===undefined;S.gear[id]=first?0:S.gear[id]+1;RC=null;if(first)addLog('The <b>'+it.name+'</b> is enshrined in the Armory (+'+pf(armVal(it))+'% '+STATN[ARM[it.slot][it.el]]+').','jade');
       if(!S.equip[it.slot])S.equip[it.slot]=id;
       addLog(first?`You forge a <b>${it.name}</b>. ${EL[it.el].cn} qi hums in the metal.`:`The <b>${it.name}</b> is refined to +${S.gear[id]}.`,'gold');
       if(S.autoForge&&S.gear[id]>=MAXREFINE)autoAdvanceForge(b,id);
@@ -608,11 +695,40 @@ function complete(b){
       break;}
   }
 }
+function coreMonster(k){
+  const ok=m=>lvl('gate')>=m.gate;
+  let m=null;
+  if(k.startsWith('core_')){const x=MON[k.slice(5)];m=x&&ok(x)?x:null;}
+  else if(k.startsWith('ecore_')){const el=k.slice(6),c=MONS.filter(x=>x.el===el&&ok(x));
+    m=c.slice().reverse().find(x=>fightStats(x).success>=75)||c.slice().sort((a,b)=>fightStats(b).success-fightStats(a).success)[0]||null;}
+  else if(k.startsWith('tcore_')){const t=+k.slice(6),c=MONS.filter(x=>x.tier===t&&ok(x));
+    m=c.slice().sort((a,b)=>fightStats(b).success-fightStats(a).success)[0]||null;}
+  return m;
+}
+function coreDemand(hb){
+  for(const o of boxList()){
+    if(o===hb||o.paused||(o.task!=='forge'&&o.task!=='brew'))continue;
+    const c=withCfg(o,()=>check(o).ok?taskCost(o):null);if(!c)continue;
+    for(const k in c){
+      if(!/^(core_|ecore_|tcore_)/.test(k)||getRes(k)>=c[k])continue;
+      const m=coreMonster(k);if(m)return {mon:m,box:S.boxes.indexOf(o)};
+    }
+  }
+  return null;
+}
+function coreHunt(b){
+  const bi=S.boxes.indexOf(b);
+  if(bi<0||bi!==S.autoFightBox||bi>=nBoxes())return;
+  const d=coreDemand(b);
+  if(!d||b.cfg.gate===d.mon.id)return;
+  b.cfg.gate=d.mon.id;D.grid=true;
+  addLog('Auto-Fight Core Hunter: Task Box '+(bi+1)+' turns to <b>'+d.mon.name+'</b> to supply cores for Task Box '+(d.box+1)+'.','jade');
+}
 function fightDone(m){if(m.trial)m=BOSSES[Math.floor(Math.random()*5)*NT+m.tier];
   const st=fightStats(m);const a=fightAgg[m.name]||(fightAgg[m.name]={w:0,l:0,s:0,c:0});
   if(Math.random()*100<st.success){
     a.w++;
-    const P=passives();const loot=1+bonus('loot')+rel('loot')+P.metal*2;
+    const P=passives();const loot=1+bonus('loot')+rel('loot')+P.wood*CK.wood.drop+P.water*CK.water.drop;
     
     
     const st2=gain('stones',rr(m.stones*loot));a.s+=st2;
@@ -622,8 +738,8 @@ function fightDone(m){if(m.trial)m=BOSSES[Math.floor(Math.random()*5)*NT+m.tier]
 }
 let FORGE_ORDER=null;
 function nextAutoForgeId(excludeBox){
-  if(!FORGE_ORDER)FORGE_ORDER=EQUIP.slice().sort((x,y)=>x.tier-y.tier||ELK.indexOf(x.el)-ELK.indexOf(y.el)||SLOTK.indexOf(x.slot)-SLOTK.indexOf(y.slot));
-  const open=FORGE_ORDER.filter(it=>lvl('workshop')>=it.lv&&(S.gear[it.id]===undefined?-1:S.gear[it.id])<MAXREFINE);
+  if(!FORGE_ORDER)FORGE_ORDER=EQUIP.concat(TOOLS).sort((x,y)=>(x.tool?0:1)-(y.tool?0:1)||x.tier-y.tier||(x.tool?TKEYS.indexOf(x.tk)-TKEYS.indexOf(y.tk):ELK.indexOf(x.el)-ELK.indexOf(y.el)||SLOTK.indexOf(x.slot)-SLOTK.indexOf(y.slot)));
+  const open=FORGE_ORDER.filter(it=>lvl('workshop')>=it.lv&&(gearLv(it.id)===undefined?-1:gearLv(it.id))<MAXREFINE);
   const free=open.find(it=>!boxList().some(o=>o!==excludeBox&&o.task==='forge'&&o.cfg.workshop===it.id));
   const pick=free||open[0];
   return pick?pick.id:null;
@@ -632,7 +748,7 @@ function autoAdvanceForge(b,doneId){
   const nid=nextAutoForgeId(b);
   if(!nid){addLog('Auto-Advance Forge: every item your Workshop can forge is now at +'+MAXREFINE+'. The forge falls quiet.','jade');return;}
   b.cfg.workshop=nid;S.cfg.workshop=nid;b._fw=nid;b.prog=0;b.paid=null;D.grid=true;
-  addLog('Auto-Advance Forge: moving on to <b>'+EQ[nid].name+'</b>.','jade');
+  addLog('Auto-Advance Forge: moving on to <b>'+WK[nid].name+'</b>.','jade');
 }
 function equipBest(el){
   const got=[],miss=[];
@@ -668,13 +784,14 @@ function withCfg(b,fn){const real=S.cfg;S.cfg=b.cfg;try{return fn();}finally{S.c
 function tickBox(b,dt){const r=withCfg(b,()=>tickBoxIn(b,dt));if(b._fw){S.cfg.workshop=b._fw;b._fw=null;}return r;}
 function tickBoxIn(b,dt){
   if(b.task==='idle'||b.paused){b.stat='';return;}
+  if(b.task==='study'||b.task==='practice'){const sk=b.task==='study'?'library':'dojo',sid=b.cfg[sk];if(SK[sid]&&S.skills[sid].lv>=skillMax(sid))rotateSkill(b,'max');else focusPrefer(b);}
   let chk=check(b);
   if(!chk.ok&&b.task==='forge'&&S.autoForge&&chk.reason==='Fully refined'){
     const nid=nextAutoForgeId(b);
     if(nid){
       refund(b.paid);b.paid=null;b.prog=0;
       b.cfg.workshop=nid;S.cfg.workshop=nid;b._fw=nid;D.grid=true;
-      addLog('Auto-Advance Forge: another box finished that item. Moving on to <b>'+EQ[nid].name+'</b>.','jade');
+      addLog('Auto-Advance Forge: another box finished that item. Moving on to <b>'+WK[nid].name+'</b>.','jade');
       chk=check(b);
     }
   }
@@ -744,8 +861,8 @@ function taskOut(b){
     case 'cook':return FD[S.cfg.house].name+': '+FD[S.cfg.house].desc;
     case 'build':return `${areaName(b.target)} Lv ${lvl(b.target)} \u2192 ${lvl(b.target)+1}`;
     case 'fight':{const m=MON[S.cfg.gate],f=fightStats(m);return `${m.name}: ${f.success.toFixed(0)}% success, ${f.time.toFixed(1)}s`;}
-    case 'tend':return `~${(HB[S.cfg.garden].y*(1+lb('garden')+rel('herb'))).toFixed(1)} Herbs (${HB[S.cfg.garden].name})`;
-    case 'forge':return EQ[S.cfg.workshop].name+' (next +'+((S.gear[S.cfg.workshop]===undefined?-1:S.gear[S.cfg.workshop])+1)+')';
+    case 'tend':return `~${(HB[S.cfg.garden].y*(tendMult())).toFixed(1)} Herbs (${HB[S.cfg.garden].name})`;
+    case 'forge':return WK[S.cfg.workshop].name+' (next +'+((gearLv(S.cfg.workshop)===undefined?-1:gearLv(S.cfg.workshop))+1)+')';
     case 'brew':return PL[S.cfg.grotto].name;
   }return '';
 }
@@ -785,6 +902,9 @@ function tip0(key){
     case 'food':{const r=FD[id];return H(r.name,(r.kind==='drink'?'Drink':'Dish')+' · Tier '+(r.tier+1),fl(r.flavor)+ln(r.desc)+ln('Cost: '+costNames(discount(r.cost),true))+ln('Requires House Lv '+r.lv));}
     case 'pill':{const r=PL[id];return H(r.name,({qi:'Qi Incense',cb:'Combat Elixir',ward:'Elemental Talisman',bt:'Breakthrough Pill'})[r.kind]+(r.tier!==undefined?' · Tier '+(r.tier+1):''),fl(r.flavor)+ln(r.desc)+ln('Cost: '+costNames(recipeCost(r),true))+ln('Requires Grotto Lv '+r.lv));}
     case 'equip':{const e=EQ[id],rf=S.gear[id];return H(e.name,SLT[e.slot].name+' \u00b7 '+EL[e.el].n,ln('Base Power: <b>'+e.p+'</b>')+(rf!==undefined?ln('Refine: +'+rf+' (Power '+(e.p*(1+.12*rf)).toFixed(1)+')'):'')+ln('Counters '+EL[EL[e.el].counters].n+' monsters.')+passiveTip(e)+ln('Next forge: '+costNames(forgeCost(id),true))+ln('Requires Workshop Lv '+e.lv));}
+    case 'tool':{const it=TQ[id],d=it.def,rf=S.tools[id],base=TOOL_BASE*(it.tier+1);
+      return H(it.name,'Tool · Tier '+(it.tier+1)+' · '+(it.el==='neutral'?'Neutral':EL[it.el].n+' '+EL[it.el].cn),ln(d.fx)+ln('Bonus at +0: <b>+'+pf(base)+'%</b>')+(rf!==undefined?ln('Forged · Refine +'+rf+': <b>+'+pf(toolVal(it))+'%</b> (always active)')+(rf<MAXREFINE?ln('Next refine: +'+pf(base*(1+.25*(rf+1)))+'%'):ln('Fully refined.')):ln('<span class="lack">Not forged yet.</span>'))+ln('All '+d.n+' tiers combined: <b>+'+pf(tbon(d.k))+'%</b>')+ln(rf>=MAXREFINE?'Next forge: —':'Next forge: '+costNames(forgeCost(id),true))+ln('Requires Workshop Lv '+it.lv)+ln('Each refine level adds +25% of the base. Stacks across tiers.'));}
+    case 'toolsum':{const d=TOOLDEFS.find(x=>x.k===id);return H(d.n,'Tool bonus',ln(d.fx)+ln('Total from all tiers: <b>+'+pf(tbon(d.k))+'%</b>')+ln('Forged: <b>'+TOOLS.filter(t=>t.tk===d.k&&S.tools[t.id]!==undefined).length+'/10</b> tiers'));}
     case 'out':{const e=EL[id];return H(e.area+' '+e.cn,e.n+' element',ln('Yields: <b>'+RESN[e.res]+'</b>')+ln(e.n+' counters '+EL[e.counters].n+'.'));}
     case 'res':{let b=fl(RESDESC[id])+ln('Rate: <b>'+(rate(id==='cores'?'cores':id)).toFixed(2)+'/s</b>');
       if(id==='cores')b+=ELK.map(e=>ln(EL[e].n+': '+Array.from({length:NT},(_,g)=>g).map(g=>'T'+(g+1)+' <b>'+S.res['core_'+e+'_'+g]+'</b>').join(' '))).join('');
@@ -853,10 +973,13 @@ function updateEquip(){
     }else{n.textContent='Empty';n.style.color='var(--mut)';d.textContent='';delete row.dataset.tip;delete row.dataset.elem;}
   });
   const els=[...myElements()];
-  const P=passives(),rs=resonance();
-  const wpNote=e=>{const ws=['rhand','lhand'].map(sl=>S.equip[sl]).filter(id=>id&&EQ[id]&&S.gear[id]!==undefined&&EQ[id].el===e).map(id=>({t:'Tier '+(EQ[id].tier+1)+(S.gear[id]>0?' +'+S.gear[id]:''),p:(itemS(EQ[id])*100).toFixed(1).replace(/\.0$/,'')+'%'}));return ws.length>1?' (' +ws.map(w=>w.t).join(' + ')+' stacking '+ws.map(w=>w.p).join(' + ')+')':ws.length?' ('+ws[0].t+', '+ws[0].p+')':'';};
-  const ps=ELK.filter(e=>P[e]>0).map(e=>'<br><span style="color:var(--c-'+e+')">Weapon Passive ('+EL[e].n+'): '+passiveBrief(e,P[e])+wpNote(e)+'</span>').join('');
-  $('#eqsum').innerHTML='Gear power: <b class="mono">'+tot.toFixed(1)+'</b><br>Affinity: '+(els.length?els.map(e=>EL[e].n).join(', ')+' — counters '+els.map(e=>EL[EL[e].counters].n).join(', ')+' monsters':'none')+ps+(rs?'<br><span style="color:var(--c-'+rs+')"><b>Weapon Resonance:</b> '+EL[rs].n+' · Matching armor <b>'+resExtra()+'/3</b> (+5% counter per piece) · Counter bonus <b>+'+Math.round((.25+.05*resExtra())*100)+'%</b></span>':'<br>Resonance: match Main Hand and Off Hand elements, then add matching Head/Body/Feet (+5% counter each).');
+  const P=passives(),wr=weaponRes(),ar=armorRes();
+  const ps=ELK.filter(e=>P[e]>0).map(e=>'<br><span style="color:var(--c-'+e+')">Weapon Passive ('+EL[e].n+'): \u00b7 Matching Weapons '+wcount(e)+'/2 ('+passiveBrief(e,P[e],wcount(e))+')</span>').join('');
+  let rl='';
+  if(wr)rl+='<br><span style="color:var(--c-'+wr+')"><b>Weapon Resonance:</b> '+EL[wr].n+' \u00b7 Matching Equipment 2/5 (+5% counter per piece) \u00b7 Counter bonus +10%</span>';
+  if(ar)rl+='<br><span style="color:var(--c-'+ar+')"><b>Armor Resonance:</b> '+EL[ar].n+' \u00b7 Matching Equipment 3/5 (+5% counter per piece) \u00b7 Counter bonus +15%</span>';
+  if(!rl)rl='<br>Resonance: match Main Hand and Off Hand (+10% counter) and/or Head, Body and Feet (+15% counter).';
+  $('#eqsum').innerHTML='Gear power: <b class="mono">'+tot.toFixed(1)+'</b><br>Affinity: '+(els.length?els.map(e=>EL[e].n).join(', ')+' \u2014 counters '+els.map(e=>EL[EL[e].counters].n).join(', ')+' monsters':'none')+ps+rl;
 }
 let relicHtml='';
 function updateRelics(){
@@ -880,7 +1003,7 @@ function areaSub1(a){
     case 'gate':return 'Fighting: <b>'+MON[S.cfg.gate].name+'</b>';
     case 'garden':return 'Tending: <b>'+HB[S.cfg.garden].name+'</b>';
     case 'house':return 'Cooking: <b>'+FD[S.cfg.house].name+'</b>';
-    case 'workshop':return 'Forging: <b>'+EQ[S.cfg.workshop].name+'</b>';
+    case 'workshop':return 'Forging: <b>'+WK[S.cfg.workshop].name+'</b>';
     case 'grotto':return 'Transmuting: <b>'+PL[S.cfg.grotto].name+'</b>';
   }return '';
 }
@@ -925,7 +1048,7 @@ function boxLabelIn(b){
     case 'build':return 'Build: '+areaName(b.target);
     case 'fight':{const m=MON[c.gate];return 'Fight: '+(m.trial?m.name:'T'+(m.tier+1)+' '+m.name);}
     case 'tend':return 'Tend: '+HB[c.garden].name;
-    case 'forge':return 'Forge: '+EQ[c.workshop].name;
+    case 'forge':return 'Forge: '+WK[c.workshop].name;
     case 'brew':{const r=PL[c.grotto];return 'Transmute: '+(r.kind==='ward'?'':'T'+((r.kind==='bt'?r.bt:r.tier)+1)+' ')+r.name;}
   }return TASKS[b.task].name;
 }
@@ -939,14 +1062,14 @@ function boxRate(b,force){
       case 'study':v=expGain('library');break;
       case 'practice':v=expGain('dojo');break;
       case 'gather':v=gatherAmt();break;
-      case 'tend':v=HB[S.cfg.garden].y*(1+lb('garden')+rel('herb'));break;
-      case 'fight':{const m=MON[S.cfg.gate],st=fightStats(m),P=passives();v=m.stones*(1+bonus('loot')+rel('loot')+P.metal*2)*st.success/100;break;}
+      case 'tend':v=HB[S.cfg.garden].y*(tendMult());break;
+      case 'fight':{const m=MON[S.cfg.gate],st=fightStats(m),P=passives();v=m.stones*(1+bonus('loot')+rel('loot')+P.wood*CK.wood.drop+P.water*CK.water.drop)*st.success/100;break;}
     }
     v/=d;
     return '+'+(v>=10?v.toFixed(0):v>=1?v.toFixed(1):v.toFixed(2))+'/s';
   });
 }
-function boxElem(b){return withCfg(b,()=>{const c=S.cfg;let x=null;switch(b.task){case 'forge':x=EQ[c.workshop];break;case 'brew':x=PL[c.grotto];break;case 'fight':x=MON[c.gate];break;case 'gather':return ELK.includes(c.path)?c.path:'';case 'tend':return 'wood';}return x&&ELK.includes(x.el)?x.el:'';});}
+function boxElem(b){return withCfg(b,()=>{const c=S.cfg;let x=null;switch(b.task){case 'forge':x=WK[c.workshop];break;case 'brew':x=PL[c.grotto];break;case 'fight':x=MON[c.gate];break;case 'gather':return ELK.includes(c.path)?c.path:'';case 'tend':return 'wood';}return x&&ELK.includes(x.el)?x.el:'';});}
 function updateBoxes(){
   S.boxes.forEach((b,i)=>{
     const f=$('#bf-'+i);if(!f)return;
@@ -972,7 +1095,7 @@ function updateLeft(){
     $('#rv-'+k).textContent=fmt(getRes(k));
     const r=rate(k);$('#rr-'+k).textContent=k==='pills'?'':'+'+r.toFixed(2)+'/s';
   }
-  updateSkills();updateEquip();updateRelics();updateArmory();
+  updateSkills();updateEquip();updateRelics();updateArmory();updateTools();
   let e='';
   for(const k in S.buffs){const b=S.buffs[k];if(b.rem>0){const nm=k==='elem'?EL[b.el].n+' Ward Talisman':BUFFN[k];const d=k==='elem'?'Counters '+EL[EL[b.el].counters].n+' monsters':'+'+Math.round(b.val*100)+'%';e+=`<div class="eff"${k==='elem'?` data-elem="${b.el}"`:''} data-tip="eff:${d}"><span>${nm}</span><span class="mono">${Math.ceil(b.rem)}s</span></div>`;}}
   $('#effects').innerHTML=e||'<div class="small">None.</div>';
@@ -980,20 +1103,10 @@ function updateLeft(){
 }
 
 /* ===================== MODALS ===================== */
-function elOfTip(t){if(!t)return '';const i=t.indexOf(':'),k=t.slice(0,i),id=t.slice(i+1);if(k==='out')return ELK.includes(id)?id:'';if(k==='herb')return HB[id]?'wood':'';const x=k==='equip'?EQ[id]:k==='mon'?MON[id]:k==='pill'?PL[id]:null;return x&&ELK.includes(x.el)?x.el:'';}
+function elOfTip(t){if(!t)return '';const i=t.indexOf(':'),k=t.slice(0,i),id=t.slice(i+1);if(k==='out')return ELK.includes(id)?id:'';if(k==='herb')return HB[id]?'wood':'';const x=k==='equip'?EQ[id]:k==='tool'?TQ[id]:k==='mon'?MON[id]:k==='pill'?PL[id]:null;return x&&ELK.includes(x.el)?x.el:'';}
 function opt(o){
   const d=Object.entries(o.data||{}).map(([k,v])=>`data-${k}="${v}"`).join(' ');
-  return `<div class="mopt${o.sel?' sel':''}${o.dis?' dis':''}" data-action="${o.act}" ${d}${elOfTip(o.tip)?` data-elem="${elOfTip(o.tip)}"`:''}${o.tip?` data-tip="${o.tip}"`:''}><b>${o.title}</b><small>${o.sub||''}</small>${o.bar!==undefined?`<div class="mb"><i style="width:${clamp(o.bar,0,1)*100}%"></i></div>`:''}</div>`;
-}
-function buildSection(a){
-  const L=lvl(a);
-  let h=`<h4>Build</h4><div style="margin-bottom:6px">${areaName(a)} is level <b>${L}/${MAXLV}</b>.`;
-  if(L<MAXLV)h+=` Next level costs: ${costNames(buildCost(a),true)}.`;
-  h+='</div>';
-  if(L<MAXLV){h+='<div style="display:flex;gap:6px;flex-wrap:wrap">';
-    boxList().forEach((b,i)=>{const on=b.task==='build'&&b.target===a;h+=`<button class="btn" data-action="boxbuild" data-i="${i}" data-area="${a}">${on?'\u2713 ':''}Task Box ${i+1}: Build here</button>`;});
-    h+='</div>';}
-  return h;
+  return `<div class="mopt${o.sel?' sel':''}${o.dis?' dis':''}${o.act?'':' ref'}"${o.act?` data-action="${o.act}"`:''} ${d}${elOfTip(o.tip)?` data-elem="${elOfTip(o.tip)}"`:''}${o.tip?` data-tip="${o.tip}"`:''}><b>${o.title}</b><small>${o.sub||''}</small>${o.bar!==undefined?`<div class="mb"><i style="width:${clamp(o.bar,0,1)*100}%"></i></div>`:''}</div>`;
 }
 const BOXTABS={cook:[['food','Food'],['drink','Drink']],brew:[['qi','Qi Incense'],['cb','Combat Elixirs'],['ward','Talismans'],['bt','Breakthrough Pills']]};
 function boxTab(b,k){
@@ -1044,8 +1157,9 @@ function boxSubs(b,k){
       HERBS.forEach(x=>{const dis=lvl('garden')<x.lv;h+=o(x.name,dis?'Requires Garden Lv '+x.lv:x.y+' herbs / '+x.t+'s',dis,cur('garden')===x.id,'herb:'+x.id,'garden',x.id);});
       return h+'</div>';
     case 'forge':{
-      const sl=M.slot||EQ[c.workshop].slot,el=(M.el&&M.el!=='all')?M.el:EQ[c.workshop].el;
-      h+='<div class="wsrow">'+SLOTS.map(x=>'<button class="btn'+(x.id===sl?' on':'')+'" data-action="wsslot" data-slot="'+x.id+'">'+x.short+'</button>').join('')+'</div>';
+      const sl=M.slot||WK[c.workshop].slot,el=(M.el&&M.el!=='all')?M.el:(WK[c.workshop].el==='neutral'?'wood':WK[c.workshop].el);
+      h+='<div class="wsrow">'+SLOTS.map(x=>'<button class="btn'+(x.id===sl?' on':'')+'" data-action="wsslot" data-slot="'+x.id+'">'+x.short+'</button>').join('')+'<button class="btn'+(sl==='tools'?' on':'')+'" data-action="wsslot" data-slot="tools">Tools</button></div>';
+      if(sl==='tools')return h+autoForgeBtn()+toolsPanel((t,sub,dis,full,rf)=>o(t.name+(rf!==undefined?' +'+rf:''),sub,dis||full,cur('workshop')===t.id,'tool:'+t.id,'workshop',t.id));
       h+='<div class="wsrow">'+ELK.map(x=>'<button class="btn'+(x===el?' on':'')+'" data-action="wsel" data-el="'+x+'">'+EL[x].n+' '+EL[x].cn+'</button>').join('')+'</div>';
       h+='<div class="small" style="margin:0 0 6px">'+SLT[sl].name+' · '+EL[el].n+' · uses '+RESN[SLT[sl].res]+'. Pick a tier to start forging or refining it.</div><div class="mgrid">';
       EQUIP.filter(e=>e.slot===sl&&e.el===el).forEach(e=>{const rf=S.gear[e.id],dis=lvl('workshop')<e.lv,full=rf>=MAXREFINE;
@@ -1062,45 +1176,39 @@ function boxSubs(b,k){
   }
   return h;
 }
-function autoCookSection(){
-  const ac=S.autoCook,n=nBoxes();
-  const row=(kd,label,note)=>{
-    const bx=ac[kd+'Box'],id=ac[kd+'Id'];
-    const recs=FOODS.filter(r=>r.kind===kd&&lvl('house')>=r.lv);
-    let boxOpts='<option value="-1"'+(bx<0||bx>=n?' selected':'')+'>Off</option>';
-    for(let i=0;i<n;i++)boxOpts+='<option value="'+i+'"'+(bx===i?' selected':'')+'>Box '+(i+1)+'</option>';
-    const recOpts=recs.length?recs.map(r=>'<option value="'+r.id+'"'+(r.id===id?' selected':'')+'>T'+(r.tier+1)+' '+r.name+' · '+costNames(discount(r.cost),false)+' · +'+Math.round(r.val*100)+'%</option>').join(''):'<option value="">None unlocked</option>';
-    return '<div style="margin:0 0 8px"><div style="font-family:var(--serif);font-size:15px;font-weight:600">'+label+' <span class="small" style="font-weight:400">'+note+'</span></div>'+
-      '<div class="wsrow" style="margin:3px 0 0;flex-wrap:nowrap"><select class="tsel" style="flex:0 0 110px;width:110px" data-ac="'+kd+'Box" aria-label="'+label+' Task Box">'+boxOpts+'</select>'+
-      '<select class="tsel" data-ac="'+kd+'Id" aria-label="'+label+' recipe"'+(recs.length?'':' disabled')+'>'+recOpts+'</select></div></div>';
-  };
-  return '<h4>Auto-Cook — Buff Maintenance</h4><div class="small" style="margin:0 0 6px">The chosen Task Box pauses its current task, cooks the selected recipe when the buff is about to run out, then resumes exactly where it left off. Needs the ingredients in stock.</div>'+
-    row('food','Food','(Global Speed)')+row('drink','Drink','(Skill EXP)');
+function autoFightSection(){
+  const n=nBoxes(),bx=S.autoFightBox;
+  let o='<option value="-1"'+(bx<0||bx>=n?' selected':'')+'>Off</option>';
+  for(let i=0;i<n;i++)o+='<option value="'+i+'"'+(bx===i?' selected':'')+'>Box '+(i+1)+'</option>';
+  return '<h4>Auto-Fight Core Hunter</h4><div class="small" style="margin:0 0 6px">The chosen Task Box (set it to Fight) checks every other Forge and Transmute box each time a fight ends. If one lacks a Monster Core and your Gate allows that tier, the hunter retargets the matching monster; otherwise it keeps fighting what it is on.</div><div class="wsrow"><span class="small">Auto-Fight Core Hunter:</span><select class="tsel" style="flex:0 0 140px;width:140px" data-af="box" aria-label="Auto-Fight Core Hunter Task Box">'+o+'</select></div>';
 }
-function autoBrewSection(){
-  const ab=S.autoBrew,n=nBoxes();
-  const row=(kd,label,note)=>{
-    const bx=ab[kd+'Box'],id=ab[kd+'Id'];
-    const recs=PILLS.filter(r=>r.kind===kd&&lvl('grotto')>=r.lv);
-    let boxOpts='<option value="-1"'+(bx<0||bx>=n?' selected':'')+'>Off</option>';
-    for(let i=0;i<n;i++)boxOpts+='<option value="'+i+'"'+(bx===i?' selected':'')+'>Box '+(i+1)+'</option>';
-    const recOpts=recs.length?recs.map(r=>'<option value="'+r.id+'"'+(r.id===id?' selected':'')+'>'+(r.tier!==undefined?'T'+(r.tier+1)+' ':'')+r.name+' · '+costNames(recipeCost(r),false)+(r.val?' · +'+Math.round(r.val*100)+'%':'')+'</option>').join(''):'<option value="">None unlocked</option>';
-    return '<div style="margin:0 0 8px"><div style="font-family:var(--serif);font-size:15px;font-weight:600">'+label+' <span class="small" style="font-weight:400">'+note+'</span></div>'+
-      '<div class="wsrow" style="margin:3px 0 0;flex-wrap:nowrap"><select class="tsel" style="flex:0 0 110px;width:110px" data-ab="'+kd+'Box" aria-label="'+label+' Task Box">'+boxOpts+'</select>'+
-      '<select class="tsel" data-ab="'+kd+'Id" aria-label="'+label+' recipe"'+(recs.length?'':' disabled')+'>'+recOpts+'</select></div></div>';
-  };
-  return '<h4>Auto-Transmute — Buff Maintenance</h4><div class="small" style="margin:0 0 6px">The chosen Task Box pauses its current task, transmutes the selected recipe when the buff is about to run out, then resumes exactly where it left off. Needs the Herbs and Monster Cores in stock.</div>'+
-    row('qi','Qi Incense','(Meditate Qi)')+row('cb','Combat Elixir','(Combat Power)')+row('ward','Elemental Talisman','(Element Affinity)');
+function autoBoxSel(sys,kd,label){
+  const ac=sys==='cook'?S.autoCook:S.autoBrew,n=nBoxes(),bx=ac[kd+'Box'];
+  let o='<option value="-1"'+(bx<0||bx>=n?' selected':'')+'>Off</option>';
+  for(let i=0;i<n;i++)o+='<option value="'+i+'"'+(bx===i?' selected':'')+'>Box '+(i+1)+'</option>';
+  const on=ac[kd+'Id']&&bx>=0&&bx<n;
+  return '<div class="wsrow"><span class="small">'+label+':</span><select class="tsel" style="flex:0 0 110px;width:110px" data-'+(sys==='cook'?'ac':'ab')+'="'+kd+'Box" aria-label="'+label+'">'+o+'</select><span class="small">'+(on?'Auto running: click the focused card again to stop.':'Focus a recipe and pick a box to start.')+'</span></div>';
 }
 function modalTabs(list,cur){return '<div class="wsrow">'+list.map(([k,n])=>`<button class="btn${cur===k?' on':''}" data-action="mtab" data-tab="${k}">${n}</button>`).join('')+'</div>';}
+function autoForgeBtn(){return '<div class="wsrow"><button class="btn'+(S.autoForge?' on':'')+'" data-action="autoforge">'+(S.autoForge?'✓ ':'')+'Auto-Advance Forge: '+(S.autoForge?'On':'Off')+'</button></div>'+(S.autoForge?'<div class="small" style="margin:0 0 6px">When a forged item or Tool reaches +'+MAXREFINE+', the Forge task moves to the next unmaxed item you can forge (all unlocked Tools first, Tier 1 → 10, then gear by tier, element and slot).</div>':'');}
+function toolsPanel(cb){
+  const tr=M.tier||0;
+  let h='<div class="wsrow"><span class="small">Tier</span>'+[0,1,2,3,4,5,6,7,8,9,10].map(x=>'<button class="btn'+(x===tr?' on':'')+'" data-action="wstier" data-tier="'+x+'">'+(x?x:'All')+'</button>').join('')+'</div>';
+  h+='<div class="small" style="margin:0 0 6px">Tools are passive: every Tool you forge keeps working in the background, and bonuses stack across all tiers (+25% of base per refine level, up to +'+MAXREFINE+'). They use matching materials; Tier 2+ also needs Monster Cores. Totals appear on the <b>Tools</b> tab (bottom left).</div><div class="mgrid">';
+  TOOLS.filter(t=>!tr||t.tier===tr-1).forEach(t=>{
+    const rf=S.tools[t.id],dis=lvl('workshop')<t.lv,full=rf>=MAXREFINE,v=rf!==undefined?toolVal(t):TOOL_BASE*(t.tier+1);
+    h+=cb(t,dis?'Requires Workshop Lv '+t.lv:full?'Fully refined · +'+pf(v)+'%':'T'+(t.tier+1)+' · +'+pf(v)+'% · '+costNames(forgeCost(t.id),true),dis,full,rf);
+  });
+  return h+'</div>';
+}
 function wardrobeBody(){
-  const sl=M.slot||EQ[S.cfg.workshop].slot,el=M.el||'all',tr=M.tier||0,SL=SLT[sl],ea=el==='all',eln=ea?'All Elements':EL[el].n;
+  const sl0=M.slot||WK[S.cfg.workshop].slot,sl=SLT[sl0]?sl0:'rhand',el=M.el||'all',tr=M.tier||0,SL=SLT[sl],ea=el==='all',eln=ea?'All Elements':EL[el].n;
   let h='<div class="small" style="margin:0 0 6px">Pick a slot, element and tier to browse your gear, then click a piece to equip or unequip it. Every piece you forge is also kept in the Armory, which grants its passive even when it is not equipped.</div>';
   h+='<div class="wsrow">'+SLOTS.map(x=>`<button class="btn${x.id===sl?' on':''}" data-action="wsslot" data-slot="${x.id}">${x.short}</button>`).join('')+'</div>';
   h+='<div class="wsrow">'+['all',...ELK].map(x=>`<button class="btn${x===el?' on':''}" data-action="wsel" data-el="${x}">${x==='all'?'All':EL[x].n+' '+EL[x].cn}</button>`).join('')+'</div>';
   h+='<div class="wsrow"><span class="small">Tier</span>'+[0,1,2,3,4,5,6,7,8,9,10].map(x=>`<button class="btn${x===tr?' on':''}" data-action="wstier" data-tier="${x}">${x?x:'All'}</button>`).join('')+'</div>';
   h+='<div class="wsrow">'+(ea?ELK:[el]).map(x=>`<button class="btn" data-action="bestset" data-el="${x}">Equip Best ${EL[x].n} Set</button>`).join('')+'</div>';
-  if(!ea&&(sl==='rhand'||sl==='lhand')){const A=ARCH[el];h+=`<div class="small" style="margin:0 0 6px"><b>${sl==='rhand'?A.main:A.off}</b> — ${A.tag}. Match both hands for Weapon Resonance, then +5% counter effectiveness per matching Head/Body/Feet piece.</div>`;}
+  if(!ea&&(sl==='rhand'||sl==='lhand')){const A=ARCH[el];h+=`<div class="small" style="margin:0 0 6px"><b>${sl==='rhand'?A.main:A.off}</b> — ${A.tag}. Match both hands for Weapon Resonance (+10% counter); match Head, Body and Feet for Armor Resonance (+15% counter).</div>`;}
   h+=`<h4>Owned — ${SL.name} · ${eln}</h4>`;
   const owned=EQUIP.filter(e=>e.slot===sl&&S.gear[e.id]!==undefined&&(ea||e.el===el)&&(!tr||e.tier===tr-1));
   if(!owned.length)h+='<div class="small">Nothing forged for this selection yet. Forge gear from a Task Box (Forge).</div>';
@@ -1121,13 +1229,13 @@ function modalBody(){
   }
   if(M.type==='area'){
     const a=M.id,A=AREAS[a];let h=`<div class="asub" style="margin-bottom:8px">${A.flavor}</div>`;
-    if(lvl(a)<1&&a!=='meditation'){h+=`<div style="margin-bottom:6px"><span class="lack">This area is locked.</span> Assign a Task Box to Build it, then return here to configure it.</div>`;return h+buildSection(a);}
+    if(lvl(a)<1&&a!=='meditation'){h+=`<div style="margin-bottom:6px"><span class="lack">This area is locked.</span> Assign a Task Box to Build it, then return here to configure it.</div>`;return h;}
     
     if(a==='library'||a==='dojo'){
-      const ty=a==='library'?'mental':'physical';const key=a;
-      h+=`<h4>Active ${a==='library'?'Mental':'Physical'} Skill</h4><div class="mgrid">`;
-      SKILLS.filter(s=>s.type===ty).forEach(s=>{const st=S.skills[s.id];const dis=s.libLv&&lvl('library')<s.libLv;
-        h+=opt({title:s.name,sub:dis?'Requires Library Lv '+s.libLv:'Lv '+st.lv+' \u00b7 '+Math.floor(st.exp)+'/'+skillNeed(s.id),bar:dis?0:st.exp/skillNeed(s.id),sel:S.cfg[key]===s.id,dis:dis,act:'setcfg',data:{key:key,val:s.id},tip:'skill:'+s.id});});
+      const ty=a==='library'?'mental':'physical',key=a,fo=a==='library'?S.studyFocus:S.practiceFocus;
+      h+='<h4>Focus Skills</h4><div class="small" style="margin:0 0 6px">Click a skill to toggle it as a Focus target (\u2605); several can be Focus. Every Task Box set to '+(a==='library'?'Study':'Practice')+' automatically trains Focus skills first (lowest level first), rotates on level-up, and falls back to any unmaxed skill once all Focus skills are maxed.</div><div class="mgrid">';
+      SKILLS.filter(s=>s.type===ty).forEach(s=>{const st=S.skills[s.id],dis=!!(s.libLv&&lvl('library')<s.libLv),mx=st.lv>=skillMax(s.id),on=fo.includes(s.id);
+        h+=opt({title:(on?'\u2605 ':'')+s.name,sub:dis?'Requires Library Lv '+s.libLv:mx?'Max level':'Lv '+st.lv+'/'+skillMax(s.id)+' \u00b7 '+Math.floor(st.exp)+'/'+skillNeed(s.id),bar:dis?0:mx?1:st.exp/skillNeed(s.id),sel:on,dis:dis,act:'togglefocus',data:{area:a,id:s.id},tip:'skill:'+s.id});});
       h+='</div>';
     }else if(a==='path'){
       h+='<h4>Outside Area</h4><div class="mgrid">';
@@ -1142,36 +1250,35 @@ function modalBody(){
         h+=opt({title:m.name+' '+EL[m.el].cn,sub:dis?'Requires Gate Lv '+m.gate:EL[m.el].n+' · Power '+fmt(m.power)+' · '+f.success.toFixed(0)+'% · '+f.time.toFixed(1)+'s'+(f.counter?' ✓':'')+' · ~'+m.stones+' Stones, '+Math.round(m.core*100)+'% '+EL[m.el].n+' Core T'+(m.tier+1),sel:S.cfg.gate===m.id,dis:dis,act:'setcfg',data:{key:'gate',val:m.id},tip:'mon:'+m.id});});
       TRIALS.filter(m=>m.tier===ft).forEach(m=>{const f=fightStats(m),dis=gl<m.gate,have=BRELICS.filter(r=>r.tier===m.tier&&S.brelics[r.id]).length;
         h+=opt({title:'T'+(m.tier+1)+' Boss Trial',sub:dis?'Requires Gate Lv '+m.gate:'Random Elemental Boss · ~Power '+fmt(m.power)+' · '+f.time.toFixed(1)+'s · ~'+m.stones+' Stones, '+Math.round(m.core*100)+'% Core T'+(m.tier+1)+' · Relics '+have+'/5',sel:S.cfg.gate===m.id,dis:dis,act:'setcfg',data:{key:'gate',val:m.id},tip:'mon:'+m.id});});
-      h+='</div>';}else if(a==='garden'){
+      h+='</div>'+autoFightSection();}else if(a==='garden'){
       h+='<h4>Herb to Tend</h4><div class="mgrid">';
       HERBS.forEach(x=>{const dis=lvl('garden')<x.lv;h+=opt({title:x.name,sub:dis?'Requires Garden Lv '+x.lv:x.y+' herbs / '+x.t+'s',sel:S.cfg.garden===x.id,dis:dis,act:'setcfg',data:{key:'garden',val:x.id},tip:'herb:'+x.id});});
       h+='</div>';
     }else if(a==='house'){
-      const ht=M.tab||FD[S.cfg.house].kind,isF=ht==='food';
-      h+=modalTabs([['food','Food'],['drink','Drinks']],ht);
-      h+=`<div class="small" style="margin:0 0 6px">${isF?'Uses <b>Fish</b>. Boosts global task speed. One Food buff at a time, running alongside one Drink.':'Uses <b>Herbs</b>. Boosts Mental &amp; Physical Skill EXP gain. One Drink buff at a time, running alongside one Food.'}</div>`;
-      h+=`<h4>${isF?'Food':'Drinks'}</h4><div class="mgrid">`;
-      FOODS.filter(r=>r.kind===ht).forEach(r=>{const dis=lvl('house')<r.lv;h+=opt({title:'T'+(r.tier+1)+' '+r.name,sub:dis?'Requires House Lv '+r.lv:costNames(discount(r.cost),true)+' · +'+Math.round(r.val*100)+'% · '+fmtDur(r.dur),sel:S.cfg.house===r.id,dis:dis,act:'setcfg',data:{key:'house',val:r.id},tip:'food:'+r.id});});
+      const ht=M.tab==='drink'?'drink':'food',isF=ht==='food';
+      h+=modalTabs([['food','Food'],['drink','Drink']],ht);
+      h+=autoBoxSel('cook',ht,isF?'Auto-Cook Box (Food)':'Auto-Cook Box (Drink)');
+      h+='<div class="mgrid" style="margin-top:6px">';
+      FOODS.filter(r=>r.kind===ht).forEach(r=>{const dis=lvl('house')<r.lv;h+=opt({title:'T'+(r.tier+1)+' '+r.name,sub:dis?'Requires House Lv '+r.lv:costNames(discount(r.cost),true)+' \u00b7 +'+Math.round(r.val*100)+'% \u00b7 '+fmtDur(r.dur),sel:S.autoCook[ht+'Id']===r.id,dis:dis,act:'autofocus',data:{sys:'cook',kd:ht,id:r.id},tip:'food:'+r.id});});
       h+='</div>';
-      h+=autoCookSection();
     }else if(a==='grotto'){
-      const gt=M.tab||({qi:'qi',cb:'combat',ward:'combat',bt:'bt'})[PL[S.cfg.grotto].kind];
-      h+=modalTabs([['qi','Qi Incense'],['combat','Combat Elixirs'],['bt','Breakthrough Pills']],gt);
-      const gd={qi:'Transmuted from <b>Herbs</b> and Monster Cores of the same tier (any element). Boosts Qi gained per Meditate. One Qi Incense at a time, running alongside one Combat Elixir.',combat:'Transmuted from <b>Herbs</b> and Monster Cores of the same tier (any element). Boosts total Combat Power. One Combat Elixir at a time, running alongside one Qi Incense.',bt:'Transmuted from <b>Herbs</b> and Monster Cores. Pills are consumed at every stage advance: 2N, 3N and 5N Tier-N pills for Early→Middle, Middle→Late and Late→Peak, and N+1 Tier-(N+1) pills for Peak→next realm.'};
-      h+=`<div class="small" style="margin:0 0 6px">${gd[gt]}</div>`;
-      const gk=gt==='qi'?'qi':gt==='combat'?'cb':'bt',gtitle={qi:'Qi Incense',combat:'Combat Elixirs',bt:'Breakthrough Pills'}[gt];
-      const gopt=r=>{const dis=lvl('grotto')<r.lv;let sub=dis?'Requires Grotto Lv '+r.lv:costNames(recipeCost(r),true);if(!dis&&r.kind==='bt')sub+=' · Opens '+BTR[r.bt]+' · Owned '+(S.res['bt'+r.bt]||0);else if(!dis&&r.val)sub+=' · +'+Math.round(r.val*100)+'% · '+fmtDur(r.dur);return opt({title:(r.tier!==undefined?'T'+(r.tier+1)+' ':'')+r.name,sub:sub,sel:S.cfg.grotto===r.id,dis:dis,act:'setcfg',data:{key:'grotto',val:r.id},tip:'pill:'+r.id});};
-      h+=`<h4>${gtitle}</h4><div class="mgrid">`+PILLS.filter(r=>r.kind===gk).map(gopt).join('')+'</div>';
-      if(gt==='combat')h+='<h4>Elemental Talismans</h4><div class="small" style="margin:0 0 6px">Runs in its own slot. Imbues an element so your gear and pills counter matching monsters.</div><div class="mgrid">'+PILLS.filter(r=>r.kind==='ward').map(gopt).join('')+'</div>';
-      h+=autoBrewSection();
+      const TB=[['qi','Qi Incense'],['cb','Combat Elixirs'],['ward','Elemental Talismans'],['bt','Breakthrough Pills']],gt=TB.some(x=>x[0]===M.tab)?M.tab:'qi';
+      h+=modalTabs(TB,gt);
+      if(gt!=='bt')h+=autoBoxSel('brew',gt,'Auto-Transmute Box ('+({qi:'Qi Incense',cb:'Combat Elixir',ward:'Talisman'})[gt]+')');
+      h+='<div class="mgrid" style="margin-top:6px">';
+      PILLS.filter(r=>r.kind===gt).forEach(r=>{const dis=lvl('grotto')<r.lv;let sub=dis?'Requires Grotto Lv '+r.lv:costNames(recipeCost(r),true);if(!dis&&r.kind==='bt')sub+=' \u00b7 Opens '+BTR[r.bt]+' \u00b7 Owned '+(S.res['bt'+r.bt]||0);else if(!dis&&r.val)sub+=' \u00b7 +'+Math.round(r.val*100)+'% \u00b7 '+fmtDur(r.dur);
+        const t=(r.tier!==undefined?'T'+(r.tier+1)+' ':'')+r.name;
+        h+=gt==='bt'?opt({title:t,sub:sub,dis:dis,tip:'pill:'+r.id}):opt({title:t,sub:sub,sel:S.autoBrew[gt+'Id']===r.id,dis:dis,act:'autofocus',data:{sys:'brew',kd:gt,id:r.id},tip:'pill:'+r.id});});
+      h+='</div>';
     }else if(a==='workshop'){
-      const sl=M.slot||EQ[S.cfg.workshop].slot,el=M.el||EQ[S.cfg.workshop].el,tr=M.tier||0,SL=SLT[sl],ea=el==='all',eln=ea?'All Elements':EL[el].n;
-      h+='<div class="wsrow">'+SLOTS.map(x=>`<button class="btn${x.id===sl?' on':''}" data-action="wsslot" data-slot="${x.id}">${x.short}</button>`).join('')+'</div>';
+      const sl=M.slot||WK[S.cfg.workshop].slot,el0=M.el||WK[S.cfg.workshop].el,el=el0==='neutral'?'all':el0,tr=M.tier||0,SL=SLT[sl]||SLT.rhand,ea=el==='all',eln=ea?'All Elements':EL[el].n;
+      h+='<div class="wsrow">'+SLOTS.map(x=>`<button class="btn${x.id===sl?' on':''}" data-action="wsslot" data-slot="${x.id}">${x.short}</button>`).join('')+`<button class="btn${sl==='tools'?' on':''}" data-action="wsslot" data-slot="tools">Tools</button></div>`;
+      if(sl==='tools'){h+=autoForgeBtn()+toolsPanel((t,sub,dis,full,rf)=>opt({title:t.name+(rf!==undefined?' +'+rf:''),sub:sub,sel:S.cfg.workshop===t.id,dis:dis||full,act:'setcfg',data:{key:'workshop',val:t.id},tip:'tool:'+t.id}));return h;}
       h+='<div class="wsrow">'+['all',...ELK].map(x=>`<button class="btn${x===el?' on':''}" data-action="wsel" data-el="${x}">${x==='all'?'All':EL[x].n+' '+EL[x].cn}</button>`).join('')+'</div>';
       h+='<div class="wsrow"><span class="small">Tier</span>'+[0,1,2,3,4,5,6,7,8,9,10].map(x=>`<button class="btn${x===tr?' on':''}" data-action="wstier" data-tier="${x}">${x?x:'All'}</button>`).join('')+'</div>';
       h+='<div class="wsrow"><button class="btn'+(S.autoForge?' on':'')+'" data-action="autoforge">'+(S.autoForge?'✓ ':'')+'Auto-Advance Forge: '+(S.autoForge?'On':'Off')+'</button></div>';
-      if(S.autoForge)h+='<div class="small" style="margin:0 0 6px">When a forged item reaches +'+MAXREFINE+', the Forge task moves to the next unmaxed item you can forge (Tier 1 → 10, then element, then slot).</div>';
-      if(!ea&&(sl==='rhand'||sl==='lhand')){const A=ARCH[el];h+=`<div class="small" style="margin:0 0 6px"><b>${sl==='rhand'?A.main:A.off}</b> — ${A.tag}. Match both hands for Weapon Resonance, then +5% counter effectiveness per matching Head/Body/Feet piece.</div>`;}
+      if(S.autoForge)h+='<div class="small" style="margin:0 0 6px">When a forged item reaches +'+MAXREFINE+', the Forge task moves to the next unmaxed item you can forge (all unlocked Tools first, then gear: Tier 1 → 10, then element, then slot).</div>';
+      if(!ea&&(sl==='rhand'||sl==='lhand')){const A=ARCH[el];h+=`<div class="small" style="margin:0 0 6px"><b>${sl==='rhand'?A.main:A.off}</b> — ${A.tag}. Match both hands for Weapon Resonance (+10% counter); match Head, Body and Feet for Armor Resonance (+15% counter).</div>`;}
       h+=`<h4>Forge / Refine — ${SL.name} · ${eln} <small style="font-family:var(--sans);color:var(--mut)">(uses ${RESN[SL.res]}; higher tiers need ${ea?'elemental':EL[el].n} cores from stronger monsters). Equip your gear in the Wardrobe.</small></h4><div class="mgrid">`;
       EQUIP.filter(e=>e.slot===sl&&(ea||e.el===el)&&(!tr||e.tier===tr-1)).forEach(e=>{const dis=lvl('workshop')<e.lv;const rf=S.gear[e.id];
         h+=opt({title:e.name+(rf!==undefined?' +'+rf:''),sub:dis?'Requires Workshop Lv '+e.lv:(rf>=MAXREFINE?'Fully refined':'T'+(e.tier+1)+(ea?' · '+EL[e.el].n:'')+' · Power '+e.p+' · '+costNames(forgeCost(e.id),true)),sel:S.cfg.workshop===e.id,dis:dis,act:'setcfg',data:{key:'workshop',val:e.id},tip:'equip:'+e.id});});
@@ -1179,7 +1286,7 @@ function modalBody(){
     }else if(a==='meditation'){
       h+=`<div style="margin-bottom:6px">Click a Task Box to pick a base task, then its target. Each box runs independently; use || / \u25b6 to pause or resume and \u00d7 to clear one. Boxes: 1 at the start, +1 per level of <b>Void Splitting</b> (needs Library Lv 3; Max Level 5) and +1 at the Early stage of each realm from Qi Gathering to Tribulation Transcendence. Now ${nBoxes()} of ${MAXBOXES} (Void Splitting ${voidBoxes()}/5, Realm ${realmBoxes()}/9).</div>`;
     }
-    return h+buildSection(a);
+    return h;
   }
   if(M.type==='wardrobe')return wardrobeBody();
   if(M.type==='export')return `<div style="margin-bottom:6px">Copy this save string and keep it somewhere safe.</div><textarea id="saveStr" readonly>${exportStr()}</textarea><div style="margin-top:8px"><button class="btn" data-action="copy">Copy to clipboard</button></div>`;
@@ -1200,7 +1307,7 @@ function parseSave(str){
   const raw=typeof str==='string'&&str.trim().startsWith('{')?str:decodeURIComponent(escape(atob(str.trim())));
   return JSON.parse(raw);
 }
-function fixCfg(c,lib){const o=Object.assign({...DEFCFG},c||{});const maps={library:SK,dojo:SK,gate:MON,garden:HB,house:FD,workshop:EQ,grotto:PL};for(const k in maps)if(!maps[k][o[k]])o[k]=DEFCFG[k];if(!ELK.includes(o.path))o.path='wood';if(SK[o.library].libLv&&(lib|0)<SK[o.library].libLv)o.library=DEFCFG.library;return o;}
+function fixCfg(c,lib){const o=Object.assign({...DEFCFG},c||{});const maps={library:SK,dojo:SK,gate:MON,garden:HB,house:FD,workshop:WK,grotto:PL};for(const k in maps)if(!maps[k][o[k]])o[k]=DEFCFG[k];if(!ELK.includes(o.path))o.path='wood';if(SK[o.library].libLv&&(lib|0)<SK[o.library].libLv)o.library=DEFCFG.library;return o;}
 function normalize(d){
   const n=newState();
   const o=Object.assign(n,d);
@@ -1208,10 +1315,10 @@ function normalize(d){
   o.areas=Object.assign(newState().areas,d.areas||{});
   o.skills=Object.assign(newState().skills,d.skills||{});
   o.cfg=fixCfg(d.cfg,o.areas.library);
-  for(const k in DEFCFG){const maps={library:SK,dojo:SK,gate:MON,garden:HB,house:FD,workshop:EQ,grotto:PL};if(maps[k]&&!maps[k][o.cfg[k]])o.cfg[k]=DEFCFG[k];}
+  for(const k in DEFCFG){const maps={library:SK,dojo:SK,gate:MON,garden:HB,house:FD,workshop:WK,grotto:PL};if(maps[k]&&!maps[k][o.cfg[k]])o.cfg[k]=DEFCFG[k];}
   if(!ELK.includes(o.cfg.path))o.cfg.path='wood';
   if(SK[o.cfg.library].libLv&&(o.areas.library|0)<SK[o.cfg.library].libLv)o.cfg.library=DEFCFG.library;
-  o.gear={};for(const id in (d.gear||{}))if(EQ[id])o.gear[id]=d.gear[id];o.equip={rhand:null,lhand:null,head:null,body:null,feet:null};for(const sl of SLOTK){const id=(d.equip||{})[sl];if(id&&EQ[id]&&o.gear[id]!==undefined)o.equip[sl]=id;}o.buffs=d.buffs||{};delete o.relics;o.brelics={};for(const r of BRELICS)if((d.brelics||{})[r.id])o.brelics[r.id]=true;o.log=d.log||[];o.seen=d.seen||{};
+  o.gear={};for(const id in (d.gear||{}))if(EQ[id])o.gear[id]=d.gear[id];o.tools={};for(const id in (d.tools||{}))if(TQ[id]){const n=+d.tools[id];if(Number.isFinite(n))o.tools[id]=clamp(n|0,0,MAXREFINE);}o.equip={rhand:null,lhand:null,head:null,body:null,feet:null};for(const sl of SLOTK){const id=(d.equip||{})[sl];if(id&&EQ[id]&&o.gear[id]!==undefined)o.equip[sl]=id;}o.buffs=d.buffs||{};delete o.relics;o.brelics={};for(const r of BRELICS)if((d.brelics||{})[r.id])o.brelics[r.id]=true;o.log=d.log||[];o.seen=d.seen||{};
   o.step=clamp(o.step|0,0,MAXSTEP);
   o.boxes=(d.boxes&&d.boxes.length?d.boxes:[newBox()]).slice(0,MAXBOXES).map(b=>Object.assign(newBox(),b,{paid:(b.paid&&typeof b.paid==='object')?b.paid:null,paused:!!b.paused,prog:clamp(+b.prog||0,0,1),cfg:fixCfg(b.cfg||d.cfg,o.areas.library)}));
   if(!TASKS[o.boxes[0].task])o.boxes[0].task='meditate';
@@ -1231,15 +1338,19 @@ function migrateSave(raw){
   m.autoForge=!!raw.autoForge;
   {const ra=isO(raw.autoCook)?raw.autoCook:{};
     const ib=x=>(x===null||x===undefined||x===''||!Number.isFinite(+x))?-1:clamp(+x|0,-1,MAXBOXES-1);
-    const fid=(x,kd,d)=>(typeof x==='string'&&FD[x]&&FD[x].kind===kd)?x:d;
+    const fid=(x,kd,d)=>x===''?'':(typeof x==='string'&&FD[x]&&FD[x].kind===kd)?x:d;
     m.autoCook={...def.autoCook,foodBox:ib(ra.foodBox),foodId:fid(ra.foodId,'food',def.autoCook.foodId),drinkBox:ib(ra.drinkBox),drinkId:fid(ra.drinkId,'drink',def.autoCook.drinkId)};}
   {const rb=isO(raw.autoBrew)?raw.autoBrew:{};
     const ib=x=>(x===null||x===undefined||x===''||!Number.isFinite(+x))?-1:clamp(+x|0,-1,MAXBOXES-1);
-    const pid=(x,kd,d)=>(typeof x==='string'&&PL[x]&&PL[x].kind===kd)?x:d;
+    const pid=(x,kd,d)=>x===''?'':(typeof x==='string'&&PL[x]&&PL[x].kind===kd)?x:d;
     m.autoBrew={...def.autoBrew,qiBox:ib(rb.qiBox),qiId:pid(rb.qiId,'qi',def.autoBrew.qiId),cbBox:ib(rb.cbBox),cbId:pid(rb.cbId,'cb',def.autoBrew.cbId),wardBox:ib(rb.wardBox),wardId:pid(rb.wardId,'ward',def.autoBrew.wardId)};}
+  {const ibf=x=>(x===null||x===undefined||x===''||!Number.isFinite(+x))?-1:clamp(+x|0,-1,MAXBOXES-1);
+    m.autoFightBox=ibf(raw.autoFightBox);
+    const fa=(arr,ty)=>Array.isArray(arr)?[...new Set(arr.filter(id=>typeof id==='string'&&SK[id]&&SK[id].type===ty))]:[];
+    m.studyFocus=fa(raw.studyFocus,'mental');m.practiceFocus=fa(raw.practiceFocus,'physical');}
   m.saved=(Number.isFinite(+raw.saved)&&+raw.saved>0)?+raw.saved:Date.now();
   // dictionaries: defaults first, then saved values on top (new keys auto-initialize)
-  for(const k of ['res','areas','cfg','gear','equip','buffs','brelics','seen'])m[k]=Object.assign({},base[k],isO(raw[k])?raw[k]:{});
+  for(const k of ['res','areas','cfg','gear','tools','equip','buffs','brelics','seen'])m[k]=Object.assign({},base[k],isO(raw[k])?raw[k]:{});
   for(const k in m.res){if(typeof m.res[k]!=='number'||!Number.isFinite(m.res[k])||m.res[k]<0)m.res[k]=(def.res[k]!==undefined?def.res[k]:0);}
   for(const k in m.areas){const n=+m.areas[k];m.areas[k]=Number.isFinite(n)?clamp(n|0,0,MAXLV):(def.areas[k]||0);}
   // skills: every known skill hydrated as {lv:0,exp:0,...saved}
@@ -1275,7 +1386,7 @@ function save(silent=true){
 }
 function saveGame(flash){save(!flash);}
 function applyState(o,offline){
-  S=migrateSave(o);RC=null;relicHtml='';armHtml='';ensureBoxes();
+  S=migrateSave(o);RC=null;TC=null;relicHtml='';armHtml='';toolHtml='';ensureBoxes();
   $('#log').innerHTML='';S.log.slice(-150).forEach(e=>appendLog(e,true));
   hist=Array.from({length:10},()=>({}));cur={};fightAgg={};
   document.body.classList.toggle('dark',!!S.dark);
@@ -1307,9 +1418,10 @@ document.addEventListener('click',e=>{
     case 'tab':{const tabs={inv:'#inv',equip:'#equipv',skills:'#skills'};for(const k in tabs)$(tabs[k]).style.display=d.tab===k?'':'none';}a.parentElement.querySelectorAll('.tab').forEach(t=>t.classList.toggle('sel',t.dataset.tab===d.tab));break;
     case 'settask':{if(MULTI[d.task]){M.base=d.task;M.tab=null;refreshModal();const ss=$('#subsec');if(ss)ss.scrollIntoView({block:'nearest'});}else{setBoxTask(M.i,d.task);closeModal();}break;}
     case 'pick':{const bx=S.boxes[M.i];if(!bx)break;if(d.task==='build')setBoxTask(M.i,'build',d.val);else{setBoxTask(M.i,d.task);bx.cfg[d.key]=d.val;S.cfg[d.key]=d.val;}closeModal();break;}
-    case 'boxbuild':setBoxTask(+d.i,'build',d.area);refreshModal();break;
     case 'mbox':M.box=+d.i;refreshModal();break;
     case 'setcfg':{const bx=S.boxes[M.box];if(bx){if(TASKS[bx.task].area===M.id){if(bx.autoCooking||bx.autoBrewing){if(bx.savedTask)refund(bx.savedTask.paid);bx.autoCooking=null;bx.autoBrewing=null;bx.savedTask=null;}refund(bx.paid);bx.paid=null;bx.prog=0;bx.jit=1;}bx.cfg[d.key]=d.val;}S.cfg[d.key]=d.val;D.grid=true;refreshModal();break;}
+    case 'autofocus':{const ac=d.sys==='cook'?S.autoCook:S.autoBrew,k=d.kd+'Id';ac[k]=ac[k]===d.id?'':d.id;refreshModal();break;}
+    case 'togglefocus':{const arr=d.area==='library'?S.studyFocus:S.practiceFocus,i=arr.indexOf(d.id);if(i>=0)arr.splice(i,1);else arr.push(d.id);refreshModal();break;}
     case 'equip':{const sl=EQ[d.id].slot;S.equip[sl]=S.equip[sl]===d.id?null:d.id;refreshModal();break;}
     case 'wsslot':M.slot=d.slot;refreshModal();break;
     case 'wsel':M.el=d.el;refreshModal();break;
@@ -1317,7 +1429,7 @@ document.addEventListener('click',e=>{
     case 'mtab':M.tab=d.tab;refreshModal();break;
     case 'bestset':equipBest(d.el);refreshModal();break;
     case 'autoforge':S.autoForge=!S.autoForge;refreshModal();break;
-    case 'rtab':{$('#relics').style.display=d.tab==='rel'?'':'none';$('#armory').style.display=d.tab==='arm'?'':'none';a.parentElement.querySelectorAll('.tab').forEach(t=>t.classList.toggle('sel',t.dataset.tab===d.tab));relicHtml='';armHtml='';updateRelics();updateArmory();break;}
+    case 'rtab':{$('#relics').style.display=d.tab==='rel'?'':'none';$('#armory').style.display=d.tab==='arm'?'':'none';$('#toolv').style.display=d.tab==='tool'?'':'none';a.parentElement.querySelectorAll('.tab').forEach(t=>t.classList.toggle('sel',t.dataset.tab===d.tab));relicHtml='';armHtml='';toolHtml='';updateRelics();updateArmory();updateTools();break;}
     case 'breakthrough':doBreakthrough();break;
     case 'save':saveGame(true);break;
     case 'load':if(loadGame(false))addLog('You recall the saved tablet. (Loaded)','jade');else addLog('No saved game found.','crim');break;
@@ -1325,7 +1437,7 @@ document.addEventListener('click',e=>{
       if(!a.dataset.armed){a.dataset.armed='1';a.textContent='Click again to confirm';setTimeout(()=>{delete a.dataset.armed;a.textContent='Reset';},4000);break;}
       delete a.dataset.armed;a.textContent='Reset';
       try{localStorage.removeItem(SAVE_KEY);}catch(x){}
-      const dk=S.dark;S=newState();S.dark=dk;RC=null;armHtml='';relicHtml='';$('#log').innerHTML='';hist=Array.from({length:10},()=>({}));cur={};fightAgg={};document.body.classList.toggle('dark',dk);intro();D.grid=true;updateLeft();break;}
+      const dk=S.dark;S=newState();S.dark=dk;RC=null;TC=null;armHtml='';relicHtml='';toolHtml='';$('#log').innerHTML='';hist=Array.from({length:10},()=>({}));cur={};fightAgg={};document.body.classList.toggle('dark',dk);intro();D.grid=true;updateLeft();break;}
     case 'dark':S.dark=!S.dark;document.body.classList.toggle('dark',S.dark);updateLeft();break;
     case 'export':openModal({type:'export'});break;
     case 'import':openModal({type:'import'});break;
@@ -1346,6 +1458,10 @@ document.addEventListener('change',e=>{
   if(k==='qiBox'||k==='cbBox'||k==='wardBox'){const n=+v;ab[k]=(Number.isFinite(n)&&n>=0&&n<nBoxes())?n|0:-1;}
   else if(k==='qiId'||k==='cbId'||k==='wardId'){const kd=k.slice(0,-2);if(PL[v]&&PL[v].kind===kd)ab[k]=v;}
   refreshModal();
+});
+document.addEventListener('change',e=>{
+  const t=e.target,k=t&&t.dataset&&t.dataset.af;if(!k)return;
+  const n=+t.value;S.autoFightBox=(Number.isFinite(n)&&n>=0&&n<nBoxes())?n|0:-1;refreshModal();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
 
