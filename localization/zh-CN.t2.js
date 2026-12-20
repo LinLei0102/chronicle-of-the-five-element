@@ -223,7 +223,38 @@
   ['Active Effect', '当前效果'],
   ['None unlocked', '尚未解锁'],
   ['None.', '无。'],
-  ['None', '无']
+  ['None', '无'],
+
+  /* ---- v0.1.7 工具提示 ---- */
+  ['Tool · Tier <N> · <TERM>', '工具 · {0} 阶 · {1}'],
+  ['Tool · Tier <N> ·', '工具 · {0} 阶 ·'],
+  ['Forged · Refine +<N>:', '已锻造 · 精炼 +{0}：'],
+  ['All <TERM> tiers combined:', '所有{0}品阶合计：'],
+  ['Next forge: <TERM>', '下次锻造：{0}'],
+  ['Next forge: —', '下次锻造：—'],
+  ['• +<N> success pts', '• 成功率 +{0} 点'],
+  ['+<N> success pts', '成功率 +{0} 点'],
+  ['• -<N>% Crafting & Forge resource cost (total cap 75% with skills)', '• 制作与锻造资源消耗 -{0}%（含技能加成上限 75%）'],
+  ['-<N>% Crafting & Forge resource cost (total cap 75% with skills)', '制作与锻造资源消耗 -{0}%（含技能加成上限 75%）'],
+
+  /* ---- v0.1.7 共鸣 / 被动 ---- */
+  ['<TERM> · Matching Equipment <N>/<N> (+<N>% counter per piece) · Counter bonus +<N>%', '{0} · 匹配装备 {1}/{2}（每件 +{3}% 克制）· 克制加成 +{4}%'],
+  ['· Matching Weapons <N>/<N>', '· 匹配武器 {0}/{1}'],
+  ['(2/2: Main Hand and Off Hand of this element):', '（2/2：主手与副手同属性）：'],
+  ['(1/2 matching weapons):', '（1/2 匹配武器）：'],
+  ['Matching weapons now: <b><N>/<N></b>.', '当前匹配武器：{0}/{1}。'],
+  ['Weapon Resonance (both hands match): +10% counter. Armor Resonance (Head, Body and Feet match): +15% counter. Now: weapons', '武器共鸣（双手同属性）：+10% 克制。护甲共鸣（头、身、足同属性）：+15% 克制。当前武器：'],
+  ['Resonance: match Main Hand and Off Hand (+10% counter) and/or Head, Body and Feet (+15% counter).', '共鸣：主手与副手同属性（+10% 克制），和/或头、身、足同属性（+15% 克制）。'],
+  ['— <TERM>. Match both hands for Weapon Resonance (+10% counter); match Head, Body and Feet for Armor Resonance (+15% counter).', '——{0}。双手同属性触发武器共鸣（+10% 克制）；头、身、足同属性触发护甲共鸣（+15% 克制）。'],
+
+  /* ---- v0.1.7 新自动化 ---- */
+  ['Auto-Cook Box (<TERM>)', '自动烹饪栏（{0}）'],
+  ['Auto-Transmute Box (<TERM>)', '自动炼丹栏（{0}）'],
+  ['Auto-Fight Core Hunter Task Box', '自动战斗·猎核任务栏'],
+  ['Auto-Cook Box (<TERM>):', '自动烹饪栏（{0}）：'],
+  ['Auto-Transmute Box (<TERM>):', '自动炼丹栏（{0}）：'],
+  ['★ <TERM>', '★ {0}'],
+  ['Counters <TERM> monsters', '克制{0:E}妖兽']
 
   /* 长段正文（BLOCKS）见 zh-CN.blocks.js */
 );

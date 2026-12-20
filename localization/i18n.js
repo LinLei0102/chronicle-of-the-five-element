@@ -194,9 +194,17 @@
       pre = '武器被动（' + (ELX[pm[1]] || ELW[pm[1]] || pm[1]) + '）：';
       core = core.slice(pm[0].length);
     }
-    var body = core.indexOf(', ') > 0
-      ? core.split(', ').map(function (x) { return translate(x); }).join('、')
-      : translate(core);
+    var body;
+    /* v0.1.7 共鸣被动串：· Matching Weapons N/N (a, b, c) —— 括号内列表逐项翻译 */
+    var mw = /^· Matching Weapons (\d+)\/(\d+) \(([\s\S]*)\)$/.exec(core);
+    if (mw) {
+      var inner = mw[3].split(', ').map(function (x) { return translate(x); }).join('、');
+      body = '· 匹配武器 ' + mw[1] + '/' + mw[2] + '（' + inner + '）';
+    } else {
+      body = core.indexOf(', ') > 0
+        ? core.split(', ').map(function (x) { return translate(x); }).join('、')
+        : translate(core);
+    }
     var out = pre + body;
     if (note) {
       var n = trNote(note);
@@ -427,7 +435,7 @@
     b.type = 'button';
     b.setAttribute('data-i18n-ui', 'gear');
     b.textContent = (S[LANG] || S.zh).gear;
-    b.title = 'Language / 语言';
+    b.title = LANG === 'en' ? 'Language' : '切换语言';
     b.style.cssText = 'font-family:var(--serif,serif)';
     b.onclick = openPanel;
     var anchor = document.getElementById('darkBtn1');

@@ -245,5 +245,72 @@
     'Smooths variance: higher minimum Success Rate and steadier Fight Timer': '抹平波动：提高最低成功率，战斗耗时更稳定'
   });
 
+  /* ================= v0.1.7 上游新增：工具系统 / 共鸣重做 / 新自动化 ================= */
+
+  /* ---------- 工具（8 种，含品阶前缀组合） ---------- */
+  var TOOLBASE = ["Woodcutter's Axe", "Miner's Pickaxe", 'Quarry Chisel', 'Skinning Knife',
+    'Spirit Fishing Rod', 'Spirit Brush', "Herbalist's Sickle", 'Tempering Weights'];
+  var TOOLZH = ['樵斧', '矿镐', '采石凿', '剥皮刀', '灵钓竿', '灵笔', '药镰', '淬炼砝码'];
+  for (var tb = 0; tb < TOOLBASE.length; tb++) {
+    def(TOOLBASE[tb], TOOLZH[tb]);
+    for (var tj = 0; tj < 10; tj++) def(TIEREN[tj] + ' ' + TOOLBASE[tb], TIER[tj] + TOOLZH[tb]);
+  }
+  pairs({
+    'Forests (Wood) gather yield & speed': '森林（木）采集产出与速度',
+    'Desert (Ore) gather yield & speed': '荒漠（火）矿石采集产出与速度',
+    'Mountains (Stone) gather yield & speed': '群山（土）石料采集产出与速度',
+    'Plains (Leather) gather yield & speed': '平原（金）皮革采集产出与速度',
+    'Ocean (Fish) gather yield & speed': '沧海（水）鱼获采集产出与速度',
+    'Garden (Herb) yield & Tend speed': '药园药草产出与培育速度',
+    'Library (Study) Skill EXP gain': '藏经阁研读技能经验获取',
+    'Dojo (Practice) Skill EXP gain': '武馆练功技能经验获取',
+    Neutral: '无属性', Tool: '工具', Tools: '工具', Clear: '清除', tiers: '品阶', Forged: '已锻造',
+    'Bonus at +0:': '精炼 +0 时：', 'Forged · Refine': '已锻造 · 精炼',
+    'Tool bonus': '工具加成', 'Total from all tiers:': '所有品阶合计：'
+  });
+
+  /* ---------- 武器被动 / 共鸣加成短语 ---------- */
+  pairs({
+    'success pts': '成功率点', 'Spirit Stone': '灵石', 'Core drops': '内丹掉落',
+    'Spirit Stone / Core drops': '灵石 / 内丹掉落',
+    'Practice EXP (Dojo)': '练功经验（武馆）', 'Study EXP (Library)': '研读经验（藏经阁）',
+    'Gather & Tend yield': '采集与培育产出', 'Gather and Tend yield': '采集与培育产出',
+    'Crafting & Forge resource cost (total cap 75% with skills)': '制作与锻造资源消耗（含技能加成上限 75%）',
+    'Crafting & Forge resource cost': '制作与锻造资源消耗',
+    'Forge speed and craft/forge cost reduction': '锻造速度与制作/锻造消耗降低',
+    'balanced Power, Success, Fight Speed and drops': '均衡战力、成功率、战斗速度与掉落',
+    'bonus Qi per Meditate': '额外打坐灵气', 'Success Rate': '成功率',
+    '1st · Combat': '第一 · 战斗', '2nd · Non-Combat': '第二 · 非战斗',
+    'Matching Weapons': '匹配武器', 'matching weapons': '匹配武器',
+    'Matching Equipment': '匹配装备', 'Counter bonus': '克制加成',
+    'counter per piece': '每件克制', 'matching armor': '同属性护甲',
+    'Armor Resonance': '护甲共鸣', 'Weapon Resonance': '武器共鸣',
+    'Match both hands for Weapon Resonance (+10% counter)': '双手同属性触发武器共鸣（+10% 克制）',
+    'match Head, Body and Feet for Armor Resonance (+15% counter)': '头、身、足同属性触发护甲共鸣（+15% 克制）',
+    'Weapon Resonance (both hands match): +10% counter. Armor Resonance (Head, Body and Feet match): +15% counter.':
+      '武器共鸣（双手同属性）：+10% 克制。护甲共鸣（头、身、足同属性）：+15% 克制。'
+  });
+
+  /* ---------- 新自动化 ---------- */
+  pairs({
+    'Focus Skills': '专注技能', 'Auto-Fight Core Hunter': '自动战斗·猎核',
+    'Auto-Cook Box': '自动烹饪栏', 'Auto-Transmute Box': '自动炼丹栏',
+    'Auto running': '自动运行中', 'Auto running: click the focused card again to stop.':
+      '自动运行中：再次点击已选中的卡片即可停止。',
+    'Focus a recipe and pick a box to start.': '选定配方并指定一个任务栏即可开始。',
+    'The chosen Task Box': '指定任务栏', 'set it to Fight': '设为战斗',
+    'Armor Resonance:': '护甲共鸣：', 'Matching weapons now:': '当前匹配武器：',
+    'Total Tool Bonuses': '工具加成总计', 'Pause / Resume': '暂停 / 继续',
+    'Language / 语言': '语言 / Language', 'Counters <TERM> monsters': '克制{0}妖兽',
+    'Elemental Talisman': '五行护符', 'Ward Talisman': '护符', Talisman: '护符',
+    'Success': '成功率', 'Combat': '战斗', 'Non-Combat': '非战斗',
+    /* 武器 ARCH tag（1/2 战斗 / 2/2 非战斗） */
+    '1/2: balanced Power, Success, Fight Speed and drops. 2/2: bonus Qi per Meditate': '1/2：均衡战力、成功率、战斗速度与掉落。2/2：额外打坐灵气',
+    '1/2: Power. 2/2: Forge speed and craft/forge cost reduction': '1/2：战力。2/2：锻造速度与制作/锻造消耗降低',
+    '1/2: Success Rate. 2/2: Practice EXP': '1/2：成功率。2/2：练功经验',
+    '1/2: Fight Speed. 2/2: Gather and Tend yield': '1/2：战斗速度。2/2：采集与培育产出',
+    '1/2: Spirit Stone and Core drops. 2/2: Study EXP': '1/2：灵石与内丹掉落。2/2：研读经验'
+  });
+
   window.I18N_TERMS = T;
 })();

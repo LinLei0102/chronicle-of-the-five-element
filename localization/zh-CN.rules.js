@@ -110,6 +110,22 @@
     [/^Auto-Advance Forge: another box finished that item\. Moving on to <b>(.+?)<\/b>\.$/, function (m, a) {
       return '自动精炼：另一任务栏已完成该物品，转向<b>' + t(a) + '</b>。';
     }],
+    /* ---- v0.1.7 焦点 / 自动轮换 / 核心猎手 ---- */
+    [/^Focus: Task Box turns to <b>(.+?)<\/b>\.$/, function (m, a) {
+      return '专注：任务栏转向<b>' + t(a) + '</b>。';
+    }],
+    [/^Auto-rotation: <b>(.+?)<\/b> is mastered\. Your attention turns to <b>(.+?)<\/b>\.$/, function (m, a, b) {
+      return '自动轮换：<b>' + t(a) + '</b>已练满。你的注意力转向<b>' + t(b) + '</b>。';
+    }],
+    [/^Auto-rotation: <b>(.+?)<\/b> is mastered\. (\d+) Task Boxes turn to <b>(.+?)<\/b>\.$/, function (m, a, b, c) {
+      return '自动轮换：<b>' + t(a) + '</b>已练满。' + b + ' 个任务栏转向<b>' + t(c) + '</b>。';
+    }],
+    [/^Auto-rotation: (\d+) Task Boxes turn to <b>(.+?)<\/b>\.$/, function (m, a, b) {
+      return '自动轮换：' + a + ' 个任务栏转向<b>' + t(b) + '</b>。';
+    }],
+    [/^Auto-Fight Core Hunter: Task Box (\d+) turns to <b>(.+?)<\/b> to supply cores for Task Box (\d+)\.$/, function (m, a, b, c) {
+      return '自动战斗·猎核：任务栏 ' + a + ' 转向<b>' + t(b) + '</b>，为任务栏 ' + c + ' 补给内丹。';
+    }],
     [/^Auto-Advance Forge: every item your Workshop can forge is now at \+(\d+)\. The forge falls quiet\.$/,
       '自动精炼：工坊能打造的所有物品都已 +$1，炉火归于沉寂。'],
 
